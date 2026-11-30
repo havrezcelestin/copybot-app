@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "copybot"
+version = "1.0.0"
+description = "Prototype éducatif de copy trading, en simulation uniquement (paper trading)."
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.6",
+    "pandas>=2.2",
+]
+
+[project.optional-dependencies]
+dashboard = ["streamlit>=1.35", "plotly>=5.20"]
+data = ["ccxt>=4.3", "duckdb>=1.0"]
+dev = ["pytest>=8"]
+
+[project.scripts]
+copybot = "copybot.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-exclude = ["outputs", "data"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = [
+    "E731",  # lambda assignées : utilisées volontairement dans les tests
+    "B008",  # appels dans les valeurs par défaut (Decimal(...)) : objets immuables
+    "UP017", # datetime.UTC : on garde timezone.utc, explicite
+    "E501",  # longueur : gérée par le formateur ; restent des messages FR et tableaux Markdown
+    "B905",  # zip(a, a[1:]) : longueurs volontairement différentes (paires consécutives)
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E402"]  # imports après pytest.importorskip

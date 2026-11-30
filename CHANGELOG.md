@@ -1,0 +1,47 @@
+# Historique des versions
+
+## 1.0.0 — 30 novembre 2026
+
+Première version stable. Simulation uniquement : aucun ordre réel, aucune clé de courtier.
+
+### Données (phase 1)
+- Collecte incrémentale de bougies réelles via ccxt (API publiques, `enableRateLimit=True`,
+  nouvelles tentatives espacées, aucune clé), stockage DuckDB en UTC, écriture idempotente.
+- Contrôles de qualité : erreurs (bougie rejetée) et avertissements (trou, variation extrême,
+  volume nul, prix figé). Correction : affichage d'une variation extrême avec son signe.
+- **Nouveau :** `CandleStore.integrity()` (doublons, valeurs manquantes, bougies impossibles,
+  alignement des horodatages).
+- **Nouveau :** journal structuré `copybot data fetch --json` et `copybot data check --json`.
+- Déploiement : `deploy/update_data.sh` (verrou `flock`, journal JSON, diagnostic final), timer
+  systemd horaire, exemple cron.
+
+### Moteur de backtest (phase 2)
+- Moteur bougie par bougie en `Decimal` :
+  - exécution à l'ouverture suivante, frais différents pour les ordres au marché et le
+    take-profit, slippage ;
+  - stop-loss et take-profit liés, stop suiveur monotone, sortie sur durée maximale ;
+  - taille par fraction du cash ou par risque fixe, bougies d'échauffement.
+- Validation : buy & hold et `sma_cross` identiques à des calculs faits à la main et à une
+  réimplémentation indépendante. Correction : dépassement de 1e-8 du cash dû à l'arrondi des frais.
+- Fenêtres glissantes et comparaison par période.
+
+### Recherche (phase 3)
+- Indicateurs causaux en `Decimal`, `RaiseStop`, et les 4 familles pré-inscrites (19 combinaisons).
+- `copybot research` : courbe enchaînée hors échantillon, 8 critères, verdict, réserve à usage unique.
+- **Verdict v1 : les 4 familles sont rejetées.** Réserve finale intacte, seuils inchangés.
+- **Brouillon** du protocole v2 multi-cycles (`docs/phase3_preregistration_v2_draft.md`), non validé.
+
+### Outils et qualité
+- **Nouveau :** `copybot doctor` (diagnostic global, `--json`, code 1 en cas d'échec), qui contrôle
+  notamment l'empreinte SHA-256 de la pré-inscription v1.
+- **Nouveau :** `copybot --version`. Messages d'erreur harmonisés (« ERREUR : … », sans trace Python).
+  Sortie coupée par le lecteur (par exemple `| head`) gérée proprement.
+- Linter et formateur `ruff` configurés ; tout le code est conforme.
+- 499 tests, sans réseau.
+- Documentation : README v1.0, `docs/ARCHITECTURE.md`. Le README du prototype de copy trading est
+  archivé dans `docs/PROTOTYPE_COPY_TRADING.md`.
+
+## 0.x — prototype
+
+Prototype éducatif de copy trading sur signaux fictifs, étude de l'impact de la latence et modèle
+« source informée ». Voir `docs/PROTOTYPE_COPY_TRADING.md`.

@@ -1,0 +1,22 @@
+# Mise à jour des données de marché (une exécution, déclenchée par copybot-data.timer).
+# Installation : voir deploy/README.md
+[Unit]
+Description=Copybot - mise à jour des bougies crypto (données publiques, aucune clé)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=copybot
+Group=copybot
+WorkingDirectory=/opt/copybot
+Environment=COPYBOT_DIR=/opt/copybot
+ExecStart=/opt/copybot/deploy/update_data.sh
+# Une collecte normale prend quelques secondes ; on coupe au-delà de 30 minutes.
+TimeoutStartSec=30min
+# Durcissement : pas de privilèges, écriture limitée au dossier data/.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/copybot/data /tmp

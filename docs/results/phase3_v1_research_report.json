@@ -1,0 +1,1392 @@
+{
+  "generated_utc": "2026-11-29T08:45:30+00:00",
+  "protocol": {
+    "exchange": "bybit",
+    "symbol": "BTC/USDT",
+    "timeframe": "1d",
+    "dev_end": "2025-12-01 00:00:00+00:00",
+    "train_bars": 730,
+    "test_bars": 180,
+    "step_bars": 180,
+    "objective": "sharpe",
+    "min_train_trades": 3,
+    "stress_fee_pct": "0.2",
+    "stress_slippage_bps": "15",
+    "other_pairs": [
+      "ETH/USDT",
+      "SOL/USDT"
+    ],
+    "min_sharpe": 1.0,
+    "max_drawdown_pct": 20.0,
+    "min_profit_factor": 1.3,
+    "min_trades": 30,
+    "min_positive_windows": 0.6,
+    "min_holdout_sharpe": 0.5
+  },
+  "protocol_conforms": true,
+  "data": {
+    "symbol": "BTC/USDT",
+    "first": "2021-07-05",
+    "dev_end": "2025-11-30",
+    "holdout_from": "2025-12-01",
+    "last": "2026-11-28",
+    "dev_candles": 1610,
+    "holdout_candles": 363
+  },
+  "families": [
+    {
+      "family": "trend_ma",
+      "oos": {
+        "strategy": "trend_ma",
+        "timeframe": "1d",
+        "candles": 720,
+        "start_utc": "2023-07-05T00:00:00+00:00",
+        "end_utc": "2025-06-24T00:00:00+00:00",
+        "years": 1.971,
+        "initial_capital": "10000",
+        "final_equity": "14437.61",
+        "total_return_pct": "44.38",
+        "cagr_pct": 20.48,
+        "max_drawdown_pct": "31.08",
+        "volatility_annual_pct": 40.1,
+        "sharpe": 0.665,
+        "sortino": 0.984,
+        "market_gross_return_pct": "245.36",
+        "trades": 29,
+        "win_rate_pct": 41.38,
+        "profit_factor": 1.436,
+        "avg_trade_return_pct": "1.79",
+        "best_trade_pct": "41.54",
+        "worst_trade_pct": "-11.28",
+        "avg_bars_held": 16.7,
+        "exposure_pct": 67.22,
+        "total_fees": "816.01169716",
+        "exits_by_reason": {
+          "end": 3,
+          "signal": 4,
+          "stop_loss": 1,
+          "trailing_stop": 21
+        },
+        "rejections": 0,
+        "rejections_by_reason": {},
+        "open_position_at_end": false
+      },
+      "benchmark": {
+        "strategy": "buy_and_hold",
+        "timeframe": "1d",
+        "candles": 720,
+        "start_utc": "2023-07-05T00:00:00+00:00",
+        "end_utc": "2025-06-24T00:00:00+00:00",
+        "years": 1.971,
+        "initial_capital": "10000",
+        "final_equity": "33606.28",
+        "total_return_pct": "236.06",
+        "cagr_pct": 84.95,
+        "max_drawdown_pct": "28.10",
+        "volatility_annual_pct": 48.24,
+        "sharpe": 1.515,
+        "sortino": 2.409,
+        "market_gross_return_pct": "245.36",
+        "trades": 4,
+        "win_rate_pct": 100.0,
+        "profit_factor": null,
+        "avg_trade_return_pct": "36.71",
+        "best_trade_pct": "62.58",
+        "worst_trade_pct": "9.65",
+        "avg_bars_held": 179.0,
+        "exposure_pct": 99.44,
+        "total_fees": "170.27039409",
+        "exits_by_reason": {
+          "end": 4
+        },
+        "rejections": 0,
+        "rejections_by_reason": {},
+        "open_position_at_end": false
+      },
+      "oos_cost_stress": {
+        "strategy": "trend_ma",
+        "timeframe": "1d",
+        "candles": 720,
+        "start_utc": "2023-07-05T00:00:00+00:00",
+        "end_utc": "2025-06-24T00:00:00+00:00",
+        "years": 1.971,
+        "initial_capital": "10000",
+        "final_equity": "12869.20",
+        "total_return_pct": "28.69",
+        "cagr_pct": 13.65,
+        "max_drawdown_pct": "32.88",
+        "volatility_annual_pct": 40.29,
+        "sharpe": 0.519,
+        "sortino": 0.76,
+        "market_gross_return_pct": "245.36",
+        "trades": 29,
+        "win_rate_pct": 41.38,
+        "profit_factor": 1.276,
+        "avg_trade_return_pct": "1.39",
+        "best_trade_pct": "40.97",
+        "worst_trade_pct": "-11.63",
+        "avg_bars_held": 16.7,
+        "exposure_pct": 67.22,
+        "total_fees": "1534.45568793",
+        "exits_by_reason": {
+          "end": 3,
+          "signal": 4,
+          "stop_loss": 1,
+          "trailing_stop": 21
+        },
+        "rejections": 0,
+        "rejections_by_reason": {},
+        "open_position_at_end": false
+      },
+      "walk_forward": {
+        "strategy": "trend_ma",
+        "objective": "sharpe",
+        "windows": 4,
+        "train_bars": 730,
+        "test_bars": 180,
+        "oos_from": "2023-07-05T00:00:00+00:00",
+        "oos_to": "2025-06-24T00:00:00+00:00",
+        "initial_capital": "10000",
+        "oos_final_equity": "14437.61",
+        "oos_return_pct": "44.38",
+        "oos_max_drawdown_pct": "31.08",
+        "oos_trades": 29,
+        "benchmark_final_equity": "33606.28",
+        "benchmark_return_pct": "236.06",
+        "benchmark_max_drawdown_pct": "28.10",
+        "windows_beating_benchmark": 0,
+        "avg_train_return_pct": 93.46,
+        "avg_test_return_pct": 11.96,
+        "windows_without_params": 0
+      },
+      "windows": [
+        {
+          "window": 1,
+          "test_from": "2023-07-05",
+          "test_to": "2024-01-01",
+          "params": {
+            "n": "150",
+            "k": "2.5"
+          },
+          "train_return_pct": "27.39",
+          "test_return_pct": "24.20",
+          "test_trades": 7,
+          "benchmark_return_pct": "38.21"
+        },
+        {
+          "window": 2,
+          "test_from": "2024-01-01",
+          "test_to": "2024-06-29",
+          "params": {
+            "n": "150",
+            "k": "3.5"
+          },
+          "train_return_pct": "60.97",
+          "test_return_pct": "15.41",
+          "test_trades": 7,
+          "benchmark_return_pct": "36.39"
+        },
+        {
+          "window": 3,
+          "test_from": "2024-06-29",
+          "test_to": "2024-12-26",
+          "params": {
+            "n": "150",
+            "k": "2.5"
+          },
+          "train_return_pct": "103.44",
+          "test_return_pct": "31.83",
+          "test_trades": 7,
+          "benchmark_return_pct": "62.58"
+        },
+        {
+          "window": 4,
+          "test_from": "2024-12-26",
+          "test_to": "2025-06-24",
+          "params": {
+            "n": "150",
+            "k": "3.5"
+          },
+          "train_return_pct": "182.05",
+          "test_return_pct": "-23.60",
+          "test_trades": 8,
+          "benchmark_return_pct": "9.65"
+        }
+      ],
+      "neighbors": [
+        {
+          "params": {
+            "n": "100",
+            "k": "2.5"
+          },
+          "oos_return_pct": "46.04",
+          "sharpe": 0.702,
+          "max_drawdown_pct": "30.92",
+          "trades": 36
+        },
+        {
+          "params": {
+            "n": "100",
+            "k": "3.5"
+          },
+          "oos_return_pct": "47.25",
+          "sharpe": 0.709,
+          "max_drawdown_pct": "28.14",
+          "trades": 24
+        },
+        {
+          "params": {
+            "n": "150",
+            "k": "2.5"
+          },
+          "oos_return_pct": "54.21",
+          "sharpe": 0.754,
+          "max_drawdown_pct": "32.50",
+          "trades": 36
+        },
+        {
+          "params": {
+            "n": "150",
+            "k": "3.5"
+          },
+          "oos_return_pct": "67.35",
+          "sharpe": 0.846,
+          "max_drawdown_pct": "33.50",
+          "trades": 23
+        },
+        {
+          "params": {
+            "n": "200",
+            "k": "2.5"
+          },
+          "oos_return_pct": "33.50",
+          "sharpe": 0.556,
+          "max_drawdown_pct": "40.09",
+          "trades": 46
+        },
+        {
+          "params": {
+            "n": "200",
+            "k": "3.5"
+          },
+          "oos_return_pct": "39.48",
+          "sharpe": 0.607,
+          "max_drawdown_pct": "38.30",
+          "trades": 32
+        }
+      ],
+      "per_year": [
+        {
+          "period": "2021",
+          "from": "2021-07-05T00:00:00+00:00",
+          "candles": 180,
+          "return_pct": "0.00",
+          "max_drawdown_pct": "0.00",
+          "sharpe": null,
+          "trades": 0,
+          "exposure_pct": 0.0,
+          "benchmark_return_pct": "36.66",
+          "benchmark_max_drawdown_pct": "31.63",
+          "beats_benchmark": false
+        },
+        {
+          "period": "2022",
+          "from": "2022-01-01T00:00:00+00:00",
+          "candles": 365,
+          "return_pct": "0.00",
+          "max_drawdown_pct": "0.00",
+          "sharpe": null,
+          "trades": 0,
+          "exposure_pct": 0.0,
+          "benchmark_return_pct": "-65.45",
+          "benchmark_max_drawdown_pct": "66.98",
+          "beats_benchmark": true
+        },
+        {
+          "period": "2023",
+          "from": "2023-01-01T00:00:00+00:00",
+          "candles": 365,
+          "return_pct": "62.70",
+          "max_drawdown_pct": "20.78",
+          "sharpe": 1.436,
+          "trades": 12,
+          "exposure_pct": 74.25,
+          "benchmark_return_pct": "153.71",
+          "benchmark_max_drawdown_pct": "19.99",
+          "beats_benchmark": false
+        },
+        {
+          "period": "2024",
+          "from": "2024-01-01T00:00:00+00:00",
+          "candles": 366,
+          "return_pct": "54.29",
+          "max_drawdown_pct": "23.71",
+          "sharpe": 1.179,
+          "trades": 13,
+          "exposure_pct": 73.5,
+          "benchmark_return_pct": "111.18",
+          "benchmark_max_drawdown_pct": "26.16",
+          "beats_benchmark": false
+        },
+        {
+          "period": "2025",
+          "from": "2025-01-01T00:00:00+00:00",
+          "candles": 334,
+          "return_pct": "-17.47",
+          "max_drawdown_pct": "25.61",
+          "sharpe": -0.61,
+          "trades": 16,
+          "exposure_pct": 64.97,
+          "benchmark_return_pct": "-4.78",
+          "benchmark_max_drawdown_pct": "32.03",
+          "beats_benchmark": false
+        }
+      ],
+      "criteria": {
+        "1_sharpe": {
+          "ok": false,
+          "value": "0.665 (B&H 1.515)",
+          "threshold": "> 1.0 et > B&H"
+        },
+        "2_drawdown": {
+          "ok": false,
+          "value": "31.08 %",
+          "threshold": "< 20.0 %"
+        },
+        "3_profit_factor": {
+          "ok": true,
+          "value": "1.436",
+          "threshold": "> 1.3"
+        },
+        "4_trades": {
+          "ok": false,
+          "value": "29",
+          "threshold": "≥ 30"
+        },
+        "5_calmar": {
+          "ok": false,
+          "value": "0.659 (B&H 3.023)",
+          "threshold": "> B&H"
+        },
+        "6_cost_stress": {
+          "ok": true,
+          "value": "28.69 %",
+          "threshold": "> 0 % avec coûts doublés"
+        },
+        "7_regularity": {
+          "ok": true,
+          "value": "3/4 périodes positives",
+          "threshold": "≥ 60%"
+        },
+        "8_holdout_other_pairs": {
+          "ok": false,
+          "value": "non évalué",
+          "threshold": "évalué seulement si 1 à 7 sont remplis"
+        }
+      },
+      "holdout": null,
+      "verdict": "Rejetée"
+    },
+    {
+      "family": "breakout",
+      "oos": {
+        "strategy": "breakout",
+        "timeframe": "1d",
+        "candles": 720,
+        "start_utc": "2023-07-05T00:00:00+00:00",
+        "end_utc": "2025-06-24T00:00:00+00:00",
+        "years": 1.971,
+        "initial_capital": "10000",
+        "final_equity": "11252.91",
+        "total_return_pct": "12.53",
+        "cagr_pct": 6.17,
+        "max_drawdown_pct": "5.97",
+        "volatility_annual_pct": 5.52,
+        "sharpe": 1.112,
+        "sortino": 1.744,
+        "market_gross_return_pct": "245.36",
+        "trades": 12,
+        "win_rate_pct": 33.33,
+        "profit_factor": 2.789,
+        "avg_trade_return_pct": "6.43",
+        "best_trade_pct": "47.82",
+        "worst_trade_pct": "-9.41",
+        "avg_bars_held": 27.4,
+        "exposure_pct": 45.69,
+        "total_fees": "37.00633950",
+        "exits_by_reason": {
+          "end": 2,
+          "signal": 5,
+          "stop_loss": 5
+        },
+        "rejections": 0,
+        "rejections_by_reason": {},
+        "open_position_at_end": false
+      },
+      "benchmark": {
+        "strategy": "buy_and_hold",
+        "timeframe": "1d",
+        "candles": 720,
+        "start_utc": "2023-07-05T00:00:00+00:00",
+        "end_utc": "2025-06-24T00:00:00+00:00",
+        "years": 1.971,
+        "initial_capital": "10000",
+        "final_equity": "33606.28",
+        "total_return_pct": "236.06",
+        "cagr_pct": 84.95,
+        "max_drawdown_pct": "28.10",
+        "volatility_annual_pct": 48.24,
+        "sharpe": 1.515,
+        "sortino": 2.409,
+        "market_gross_return_pct": "245.36",
+        "trades": 4,
+        "win_rate_pct": 100.0,
+        "profit_factor": null,
+        "avg_trade_return_pct": "36.71",
+        "best_trade_pct": "62.58",
+        "worst_trade_pct": "9.65",
+        "avg_bars_held": 179.0,
+        "exposure_pct": 99.44,
+        "total_fees": "170.27039409",
+        "exits_by_reason": {
+          "end": 4
+        },
+        "rejections": 0,
+        "rejections_by_reason": {},
+        "open_position_at_end": false
+      },
+      "oos_cost_stress": {
+        "strategy": "breakout",
+        "timeframe": "1d",
+        "candles": 720,
+        "start_utc": "2023-07-05T00:00:00+00:00",
+        "end_utc": "2025-06-24T00:00:00+00:00",
+        "years": 1.971,
+        "initial_capital": "10000",
+        "final_equity": "11181.00",
+        "total_return_pct": "11.81",
+        "cagr_pct": 5.83,
+        "max_drawdown_pct": "6.20",
+        "volatility_annual_pct": 5.53,
+        "sharpe": 1.052,
+        "sortino": 1.645,
+        "market_gross_return_pct": "245.36",
+        "trades": 12,
+        "win_rate_pct": 33.33,
+        "profit_factor": 2.605,
+        "avg_trade_return_pct": "6.05",
+        "best_trade_pct": "47.23",
+        "worst_trade_pct": "-9.68",
+        "avg_bars_held": 27.4,
+        "exposure_pct": 45.69,
+        "total_fees": "73.73710553",
+        "exits_by_reason": {
+          "end": 2,
+          "signal": 5,
+          "stop_loss": 5
+        },
+        "rejections": 0,
+        "rejections_by_reason": {},
+        "open_position_at_end": false
+      },
+      "walk_forward": {
+        "strategy": "breakout",
+        "objective": "sharpe",
+        "windows": 4,
+        "train_bars": 730,
+        "test_bars": 180,
+        "oos_from": "2023-07-05T00:00:00+00:00",
+        "oos_to": "2025-06-24T00:00:00+00:00",
+        "initial_capital": "10000",
+        "oos_final_equity": "11252.91",
+        "oos_return_pct": "12.53",
+        "oos_max_drawdown_pct": "5.97",
+        "oos_trades": 12,
+        "benchmark_final_equity": "33606.28",
+        "benchmark_return_pct": "236.06",
+        "benchmark_max_drawdown_pct": "28.10",
+        "windows_beating_benchmark": 0,
+        "avg_train_return_pct": 11.4,
+        "avg_test_return_pct": 3.01,
+        "windows_without_params": 0
+      },
+      "windows": [
+        {
+          "window": 1,
+          "test_from": "2023-07-05",
+          "test_to": "2024-01-01",
+          "params": {
+            "n": "20",
+            "stop_atr": "2"
+          },
+          "train_return_pct": "6.26",
+          "test_return_pct": "3.34",
+          "test_trades": 2,
+          "benchmark_return_pct": "38.21"
+        },
+        {
+          "window": 2,
+          "test_from": "2024-01-01",
+          "test_to": "2024-06-29",
+          "params": {
+            "n": "20",
+            "stop_atr": "2"
+          },
+          "train_return_pct": "5.42",
+          "test_return_pct": "3.15",
+          "test_trades": 4,
+          "benchmark_return_pct": "36.39"
+        },
+        {
+          "window": 3,
+          "test_from": "2024-06-29",
+          "test_to": "2024-12-26",
+          "params": {
+            "n": "20",
+            "stop_atr": "2"
+          },
+          "train_return_pct": "11.65",
+          "test_return_pct": "5.14",
+          "test_trades": 4,
+          "benchmark_return_pct": "62.58"
+        },
+        {
+          "window": 4,
+          "test_from": "2024-12-26",
+          "test_to": "2025-06-24",
+          "params": {
+            "n": "20",
+            "stop_atr": "2"
+          },
+          "train_return_pct": "22.28",
+          "test_return_pct": "0.40",
+          "test_trades": 2,
+          "benchmark_return_pct": "9.65"
+        }
+      ],
+      "neighbors": [
+        {
+          "params": {
+            "n": "20",
+            "stop_atr": "2"
+          },
+          "oos_return_pct": "12.53",
+          "sharpe": 1.112,
+          "max_drawdown_pct": "5.97",
+          "trades": 12
+        },
+        {
+          "params": {
+            "n": "20",
+            "stop_atr": "3"
+          },
+          "oos_return_pct": "7.70",
+          "sharpe": 1.013,
+          "max_drawdown_pct": "4.17",
+          "trades": 12
+        },
+        {
+          "params": {
+            "n": "55",
+            "stop_atr": "2"
+          },
+          "oos_return_pct": "14.14",
+          "sharpe": 1.159,
+          "max_drawdown_pct": "4.52",
+          "trades": 6
+        },
+        {
+          "params": {
+            "n": "55",
+            "stop_atr": "3"
+          },
+          "oos_return_pct": "8.58",
+          "sharpe": 1.044,
+          "max_drawdown_pct": "3.08",
+          "trades": 6
+        }
+      ],
+      "per_year": [
+        {
+          "period": "2021",
+          "from": "2021-07-05T00:00:00+00:00",
+          "candles": 180,
+          "return_pct": "3.29",
+          "max_drawdown_pct": "2.99",
+          "sharpe": 1.075,
+          "trades": 3,
+          "exposure_pct": 50.0,
+          "benchmark_return_pct": "36.66",
+          "benchmark_max_drawdown_pct": "31.63",
+          "beats_benchmark": false
+        },
+        {
+          "period": "2022",
+          "from": "2022-01-01T00:00:00+00:00",
+          "candles": 365,
+          "return_pct": "-4.96",
+          "max_drawdown_pct": "5.10",
+          "sharpe": -1.914,
+          "trades": 6,
+          "exposure_pct": 20.27,
+          "benchmark_return_pct": "-65.45",
+          "benchmark_max_drawdown_pct": "66.98",
+          "beats_benchmark": true
+        },
+        {
+          "period": "2023",
+          "from": "2023-01-01T00:00:00+00:00",
+          "candles": 365,
+          "return_pct": "10.92",
+          "max_drawdown_pct": "3.85",
+          "sharpe": 1.662,
+          "trades": 6,
+          "exposure_pct": 53.7,
+          "benchmark_return_pct": "153.71",
+          "benchmark_max_drawdown_pct": "19.99",
+          "beats_benchmark": false
+        },
+        {
+          "period": "2024",
+          "from": "2024-01-01T00:00:00+00:00",
+          "candles": 366,
+          "return_pct": "7.12",
+          "max_drawdown_pct": "5.97",
+          "sharpe": 1.053,
+          "trades": 8,
+          "exposure_pct": 54.92,
+          "benchmark_return_pct": "111.18",
+          "benchmark_max_drawdown_pct": "26.16",
+          "beats_benchmark": false
+        },
+        {
+          "period": "2025",
+          "from": "2025-01-01T00:00:00+00:00",
+          "candles": 334,
+          "return_pct": "-2.43",
+          "max_drawdown_pct": "4.38",
+          "sharpe": -0.758,
+          "trades": 6,
+          "exposure_pct": 28.44,
+          "benchmark_return_pct": "-4.78",
+          "benchmark_max_drawdown_pct": "32.03",
+          "beats_benchmark": true
+        }
+      ],
+      "criteria": {
+        "1_sharpe": {
+          "ok": false,
+          "value": "1.112 (B&H 1.515)",
+          "threshold": "> 1.0 et > B&H"
+        },
+        "2_drawdown": {
+          "ok": true,
+          "value": "5.97 %",
+          "threshold": "< 20.0 %"
+        },
+        "3_profit_factor": {
+          "ok": true,
+          "value": "2.789",
+          "threshold": "> 1.3"
+        },
+        "4_trades": {
+          "ok": false,
+          "value": "12",
+          "threshold": "≥ 30"
+        },
+        "5_calmar": {
+          "ok": false,
+          "value": "1.034 (B&H 3.023)",
+          "threshold": "> B&H"
+        },
+        "6_cost_stress": {
+          "ok": true,
+          "value": "11.81 %",
+          "threshold": "> 0 % avec coûts doublés"
+        },
+        "7_regularity": {
+          "ok": true,
+          "value": "4/4 périodes positives",
+          "threshold": "≥ 60%"
+        },
+        "8_holdout_other_pairs": {
+          "ok": false,
+          "value": "non évalué",
+          "threshold": "évalué seulement si 1 à 7 sont remplis"
+        }
+      },
+      "holdout": null,
+      "verdict": "Rejetée"
+    },
+    {
+      "family": "pullback",
+      "oos": {
+        "strategy": "pullback",
+        "timeframe": "1d",
+        "candles": 720,
+        "start_utc": "2023-07-05T00:00:00+00:00",
+        "end_utc": "2025-06-24T00:00:00+00:00",
+        "years": 1.971,
+        "initial_capital": "10000",
+        "final_equity": "10711.70",
+        "total_return_pct": "7.12",
+        "cagr_pct": 3.55,
+        "max_drawdown_pct": "14.66",
+        "volatility_annual_pct": 19.04,
+        "sharpe": 0.278,
+        "sortino": 0.404,
+        "market_gross_return_pct": "245.36",
+        "trades": 31,
+        "win_rate_pct": 67.74,
+        "profit_factor": 1.147,
+        "avg_trade_return_pct": "0.30",
+        "best_trade_pct": "6.19",
+        "worst_trade_pct": "-9.51",
+        "avg_bars_held": 3.8,
+        "exposure_pct": 16.53,
+        "total_fees": "661.43986630",
+        "exits_by_reason": {
+          "end": 1,
+          "max_bars": 7,
+          "signal": 20,
+          "stop_loss": 3
+        },
+        "rejections": 0,
+        "rejections_by_reason": {},
+        "open_position_at_end": false
+      },
+      "benchmark": {
+        "strategy": "buy_and_hold",
+        "timeframe": "1d",
+        "candles": 720,
+        "start_utc": "2023-07-05T00:00:00+00:00",
+        "end_utc": "2025-06-24T00:00:00+00:00",
+        "years": 1.971,
+        "initial_capital": "10000",
+        "final_equity": "33606.28",
+        "total_return_pct": "236.06",
+        "cagr_pct": 84.95,
+        "max_drawdown_pct": "28.10",
+        "volatility_annual_pct": 48.24,
+        "sharpe": 1.515,
+        "sortino": 2.409,
+        "market_gross_return_pct": "245.36",
+        "trades": 4,
+        "win_rate_pct": 100.0,
+        "profit_factor": null,
+        "avg_trade_return_pct": "36.71",
+        "best_trade_pct": "62.58",
+        "worst_trade_pct": "9.65",
+        "avg_bars_held": 179.0,
+        "exposure_pct": 99.44,
+        "total_fees": "170.27039409",
+        "exits_by_reason": {
+          "end": 4
+        },
+        "rejections": 0,
+        "rejections_by_reason": {},
+        "open_position_at_end": false
+      },
+      "oos_cost_stress": {
+        "strategy": "pullback",
+        "timeframe": "1d",
+        "candles": 720,
+        "start_utc": "2023-07-05T00:00:00+00:00",
+        "end_utc": "2025-06-24T00:00:00+00:00",
+        "years": 1.971,
+        "initial_capital": "10000",
+        "final_equity": "10529.12",
+        "total_return_pct": "5.29",
+        "cagr_pct": 2.65,
+        "max_drawdown_pct": "17.43",
+        "volatility_annual_pct": 18.28,
+        "sharpe": 0.234,
+        "sortino": 0.346,
+        "market_gross_return_pct": "245.36",
+        "trades": 27,
+        "win_rate_pct": 66.67,
+        "profit_factor": 1.137,
+        "avg_trade_return_pct": "0.26",
+        "best_trade_pct": "5.76",
+        "worst_trade_pct": "-9.78",
+        "avg_bars_held": 3.9,
+        "exposure_pct": 14.44,
+        "total_fees": "1163.59376876",
+        "exits_by_reason": {
+          "end": 1,
+          "max_bars": 5,
+          "signal": 18,
+          "stop_loss": 3
+        },
+        "rejections": 0,
+        "rejections_by_reason": {},
+        "open_position_at_end": false
+      },
+      "walk_forward": {
+        "strategy": "pullback",
+        "objective": "sharpe",
+        "windows": 4,
+        "train_bars": 730,
+        "test_bars": 180,
+        "oos_from": "2023-07-05T00:00:00+00:00",
+        "oos_to": "2025-06-24T00:00:00+00:00",
+        "initial_capital": "10000",
+        "oos_final_equity": "10711.70",
+        "oos_return_pct": "7.12",
+        "oos_max_drawdown_pct": "14.66",
+        "oos_trades": 31,
+        "benchmark_final_equity": "33606.28",
+        "benchmark_return_pct": "236.06",
+        "benchmark_max_drawdown_pct": "28.10",
+        "windows_beating_benchmark": 0,
+        "avg_train_return_pct": 35.87,
+        "avg_test_return_pct": 1.81,
+        "windows_without_params": 0
+      },
+      "windows": [
+        {
+          "window": 1,
+          "test_from": "2023-07-05",
+          "test_to": "2024-01-01",
+          "params": {
+            "rsi_threshold": "20",
+            "max_bars": "5"
+          },
+          "train_return_pct": "21.19",
+          "test_return_pct": "5.82",
+          "test_trades": 5,
+          "benchmark_return_pct": "38.21"
+        },
+        {
+          "window": 2,
+          "test_from": "2024-01-01",
+          "test_to": "2024-06-29",
+          "params": {
+            "rsi_threshold": "30",
+            "max_bars": "5"
+          },
+          "train_return_pct": "32.10",
+          "test_return_pct": "5.33",
+          "test_trades": 14,
+          "benchmark_return_pct": "36.39"
+        },
+        {
+          "window": 3,
+          "test_from": "2024-06-29",
+          "test_to": "2024-12-26",
+          "params": {
+            "rsi_threshold": "20",
+            "max_bars": "5"
+          },
+          "train_return_pct": "47.49",
+          "test_return_pct": "-3.24",
+          "test_trades": 4,
+          "benchmark_return_pct": "62.58"
+        },
+        {
+          "window": 4,
+          "test_from": "2024-12-26",
+          "test_to": "2025-06-24",
+          "params": {
+            "rsi_threshold": "20",
+            "max_bars": "5"
+          },
+          "train_return_pct": "42.71",
+          "test_return_pct": "-0.69",
+          "test_trades": 8,
+          "benchmark_return_pct": "9.65"
+        }
+      ],
+      "neighbors": [
+        {
+          "params": {
+            "rsi_threshold": "10",
+            "max_bars": "5"
+          },
+          "oos_return_pct": "2.53",
+          "sharpe": 0.175,
+          "max_drawdown_pct": "16.17",
+          "trades": 7
+        },
+        {
+          "params": {
+            "rsi_threshold": "10",
+            "max_bars": "10"
+          },
+          "oos_return_pct": "2.53",
+          "sharpe": 0.175,
+          "max_drawdown_pct": "16.17",
+          "trades": 7
+        },
+        {
+          "params": {
+            "rsi_threshold": "20",
+            "max_bars": "5"
+          },
+          "oos_return_pct": "16.95",
+          "sharpe": 0.524,
+          "max_drawdown_pct": "13.94",
+          "trades": 27
+        },
+        {
+          "params": {
+            "rsi_threshold": "20",
+            "max_bars": "10"
+          },
+          "oos_return_pct": "12.01",
+          "sharpe": 0.4,
+          "max_drawdown_pct": "17.87",
+          "trades": 27
+        },
+        {
+          "params": {
+            "rsi_threshold": "30",
+            "max_bars": "5"
+          },
+          "oos_return_pct": "-5.77",
+          "sharpe": -0.044,
+          "max_drawdown_pct": "27.66",
+          "trades": 46
+        },
+        {
+          "params": {
+            "rsi_threshold": "30",
+            "max_bars": "10"
+          },
+          "oos_return_pct": "1.14",
+          "sharpe": 0.134,
+          "max_drawdown_pct": "28.08",
+          "trades": 44
+        }
+      ],
+      "per_year": [
+        {
+          "period": "2021",
+          "from": "2021-07-05T00:00:00+00:00",
+          "candles": 180,
+          "return_pct": "0.00",
+          "max_drawdown_pct": "0.00",
+          "sharpe": null,
+          "trades": 0,
+          "exposure_pct": 0.0,
+          "benchmark_return_pct": "36.66",
+          "benchmark_max_drawdown_pct": "31.63",
+          "beats_benchmark": false
+        },
+        {
+          "period": "2022",
+          "from": "2022-01-01T00:00:00+00:00",
+          "candles": 365,
+          "return_pct": "0.00",
+          "max_drawdown_pct": "0.00",
+          "sharpe": null,
+          "trades": 0,
+          "exposure_pct": 0.0,
+          "benchmark_return_pct": "-65.45",
+          "benchmark_max_drawdown_pct": "66.98",
+          "beats_benchmark": true
+        },
+        {
+          "period": "2023",
+          "from": "2023-01-01T00:00:00+00:00",
+          "candles": 365,
+          "return_pct": "20.97",
+          "max_drawdown_pct": "11.45",
+          "sharpe": 1.226,
+          "trades": 15,
+          "exposure_pct": 15.89,
+          "benchmark_return_pct": "153.71",
+          "benchmark_max_drawdown_pct": "19.99",
+          "beats_benchmark": false
+        },
+        {
+          "period": "2024",
+          "from": "2024-01-01T00:00:00+00:00",
+          "candles": 366,
+          "return_pct": "5.55",
+          "max_drawdown_pct": "17.87",
+          "sharpe": 0.355,
+          "trades": 14,
+          "exposure_pct": 16.94,
+          "benchmark_return_pct": "111.18",
+          "benchmark_max_drawdown_pct": "26.16",
+          "beats_benchmark": false
+        },
+        {
+          "period": "2025",
+          "from": "2025-01-01T00:00:00+00:00",
+          "candles": 334,
+          "return_pct": "3.94",
+          "max_drawdown_pct": "13.11",
+          "sharpe": 0.358,
+          "trades": 13,
+          "exposure_pct": 16.77,
+          "benchmark_return_pct": "-4.78",
+          "benchmark_max_drawdown_pct": "32.03",
+          "beats_benchmark": true
+        }
+      ],
+      "criteria": {
+        "1_sharpe": {
+          "ok": false,
+          "value": "0.278 (B&H 1.515)",
+          "threshold": "> 1.0 et > B&H"
+        },
+        "2_drawdown": {
+          "ok": true,
+          "value": "14.66 %",
+          "threshold": "< 20.0 %"
+        },
+        "3_profit_factor": {
+          "ok": false,
+          "value": "1.147",
+          "threshold": "> 1.3"
+        },
+        "4_trades": {
+          "ok": true,
+          "value": "31",
+          "threshold": "≥ 30"
+        },
+        "5_calmar": {
+          "ok": false,
+          "value": "0.242 (B&H 3.023)",
+          "threshold": "> B&H"
+        },
+        "6_cost_stress": {
+          "ok": true,
+          "value": "5.29 %",
+          "threshold": "> 0 % avec coûts doublés"
+        },
+        "7_regularity": {
+          "ok": false,
+          "value": "2/4 périodes positives",
+          "threshold": "≥ 60%"
+        },
+        "8_holdout_other_pairs": {
+          "ok": false,
+          "value": "non évalué",
+          "threshold": "évalué seulement si 1 à 7 sont remplis"
+        }
+      },
+      "holdout": null,
+      "verdict": "Rejetée"
+    },
+    {
+      "family": "tsmom_vol",
+      "oos": {
+        "strategy": "tsmom_vol",
+        "timeframe": "1d",
+        "candles": 720,
+        "start_utc": "2023-07-05T00:00:00+00:00",
+        "end_utc": "2025-06-24T00:00:00+00:00",
+        "years": 1.971,
+        "initial_capital": "10000",
+        "final_equity": "17838.07",
+        "total_return_pct": "78.38",
+        "cagr_pct": 34.12,
+        "max_drawdown_pct": "37.30",
+        "volatility_annual_pct": 33.49,
+        "sharpe": 1.044,
+        "sortino": 1.616,
+        "market_gross_return_pct": "245.36",
+        "trades": 41,
+        "win_rate_pct": 51.22,
+        "profit_factor": 1.762,
+        "avg_trade_return_pct": "1.77",
+        "best_trade_pct": "42.33",
+        "worst_trade_pct": "-13.66",
+        "avg_bars_held": 11.5,
+        "exposure_pct": 65.28,
+        "total_fees": "951.53256616",
+        "exits_by_reason": {
+          "end": 3,
+          "signal": 19,
+          "stop_loss": 2,
+          "trailing_stop": 17
+        },
+        "rejections": 0,
+        "rejections_by_reason": {},
+        "open_position_at_end": false
+      },
+      "benchmark": {
+        "strategy": "buy_and_hold",
+        "timeframe": "1d",
+        "candles": 720,
+        "start_utc": "2023-07-05T00:00:00+00:00",
+        "end_utc": "2025-06-24T00:00:00+00:00",
+        "years": 1.971,
+        "initial_capital": "10000",
+        "final_equity": "33606.28",
+        "total_return_pct": "236.06",
+        "cagr_pct": 84.95,
+        "max_drawdown_pct": "28.10",
+        "volatility_annual_pct": 48.24,
+        "sharpe": 1.515,
+        "sortino": 2.409,
+        "market_gross_return_pct": "245.36",
+        "trades": 4,
+        "win_rate_pct": 100.0,
+        "profit_factor": null,
+        "avg_trade_return_pct": "36.71",
+        "best_trade_pct": "62.58",
+        "worst_trade_pct": "9.65",
+        "avg_bars_held": 179.0,
+        "exposure_pct": 99.44,
+        "total_fees": "170.27039409",
+        "exits_by_reason": {
+          "end": 4
+        },
+        "rejections": 0,
+        "rejections_by_reason": {},
+        "open_position_at_end": false
+      },
+      "oos_cost_stress": {
+        "strategy": "tsmom_vol",
+        "timeframe": "1d",
+        "candles": 720,
+        "start_utc": "2023-07-05T00:00:00+00:00",
+        "end_utc": "2025-06-24T00:00:00+00:00",
+        "years": 1.971,
+        "initial_capital": "10000",
+        "final_equity": "15597.94",
+        "total_return_pct": "55.98",
+        "cagr_pct": 25.3,
+        "max_drawdown_pct": "39.62",
+        "volatility_annual_pct": 33.67,
+        "sharpe": 0.838,
+        "sortino": 1.279,
+        "market_gross_return_pct": "245.36",
+        "trades": 41,
+        "win_rate_pct": 43.9,
+        "profit_factor": 1.538,
+        "avg_trade_return_pct": "1.37",
+        "best_trade_pct": "41.77",
+        "worst_trade_pct": "-13.92",
+        "avg_bars_held": 11.5,
+        "exposure_pct": 65.28,
+        "total_fees": "1772.31668001",
+        "exits_by_reason": {
+          "end": 3,
+          "signal": 19,
+          "stop_loss": 2,
+          "trailing_stop": 17
+        },
+        "rejections": 0,
+        "rejections_by_reason": {},
+        "open_position_at_end": false
+      },
+      "walk_forward": {
+        "strategy": "tsmom_vol",
+        "objective": "sharpe",
+        "windows": 4,
+        "train_bars": 730,
+        "test_bars": 180,
+        "oos_from": "2023-07-05T00:00:00+00:00",
+        "oos_to": "2025-06-24T00:00:00+00:00",
+        "initial_capital": "10000",
+        "oos_final_equity": "17838.07",
+        "oos_return_pct": "78.38",
+        "oos_max_drawdown_pct": "37.30",
+        "oos_trades": 41,
+        "benchmark_final_equity": "33606.28",
+        "benchmark_return_pct": "236.06",
+        "benchmark_max_drawdown_pct": "28.10",
+        "windows_beating_benchmark": 1,
+        "avg_train_return_pct": 109.28,
+        "avg_test_return_pct": 16.61,
+        "windows_without_params": 0
+      },
+      "windows": [
+        {
+          "window": 1,
+          "test_from": "2023-07-05",
+          "test_to": "2024-01-01",
+          "params": {
+            "lookback": "30"
+          },
+          "train_return_pct": "27.15",
+          "test_return_pct": "44.15",
+          "test_trades": 7,
+          "benchmark_return_pct": "38.21"
+        },
+        {
+          "window": 2,
+          "test_from": "2024-01-01",
+          "test_to": "2024-06-29",
+          "params": {
+            "lookback": "30"
+          },
+          "train_return_pct": "61.09",
+          "test_return_pct": "12.76",
+          "test_trades": 14,
+          "benchmark_return_pct": "36.39"
+        },
+        {
+          "window": 3,
+          "test_from": "2024-06-29",
+          "test_to": "2024-12-26",
+          "params": {
+            "lookback": "30"
+          },
+          "train_return_pct": "129.65",
+          "test_return_pct": "5.14",
+          "test_trades": 13,
+          "benchmark_return_pct": "62.58"
+        },
+        {
+          "window": 4,
+          "test_from": "2024-12-26",
+          "test_to": "2025-06-24",
+          "params": {
+            "lookback": "60"
+          },
+          "train_return_pct": "219.22",
+          "test_return_pct": "4.38",
+          "test_trades": 7,
+          "benchmark_return_pct": "9.65"
+        }
+      ],
+      "neighbors": [
+        {
+          "params": {
+            "lookback": "30"
+          },
+          "oos_return_pct": "66.64",
+          "sharpe": 0.943,
+          "max_drawdown_pct": "37.30",
+          "trades": 47
+        },
+        {
+          "params": {
+            "lookback": "60"
+          },
+          "oos_return_pct": "115.92",
+          "sharpe": 1.359,
+          "max_drawdown_pct": "28.85",
+          "trades": 37
+        },
+        {
+          "params": {
+            "lookback": "90"
+          },
+          "oos_return_pct": "100.33",
+          "sharpe": 1.209,
+          "max_drawdown_pct": "19.51",
+          "trades": 39
+        }
+      ],
+      "per_year": [
+        {
+          "period": "2021",
+          "from": "2021-07-05T00:00:00+00:00",
+          "candles": 180,
+          "return_pct": "-9.51",
+          "max_drawdown_pct": "24.07",
+          "sharpe": -0.418,
+          "trades": 7,
+          "exposure_pct": 51.11,
+          "benchmark_return_pct": "36.66",
+          "benchmark_max_drawdown_pct": "31.63",
+          "beats_benchmark": false
+        },
+        {
+          "period": "2022",
+          "from": "2022-01-01T00:00:00+00:00",
+          "candles": 365,
+          "return_pct": "-31.76",
+          "max_drawdown_pct": "34.54",
+          "sharpe": -2.233,
+          "trades": 11,
+          "exposure_pct": 19.45,
+          "benchmark_return_pct": "-65.45",
+          "benchmark_max_drawdown_pct": "66.98",
+          "beats_benchmark": true
+        },
+        {
+          "period": "2023",
+          "from": "2023-01-01T00:00:00+00:00",
+          "candles": 365,
+          "return_pct": "90.99",
+          "max_drawdown_pct": "17.19",
+          "sharpe": 2.032,
+          "trades": 14,
+          "exposure_pct": 73.15,
+          "benchmark_return_pct": "153.71",
+          "benchmark_max_drawdown_pct": "19.99",
+          "beats_benchmark": false
+        },
+        {
+          "period": "2024",
+          "from": "2024-01-01T00:00:00+00:00",
+          "candles": 366,
+          "return_pct": "52.47",
+          "max_drawdown_pct": "28.85",
+          "sharpe": 1.32,
+          "trades": 24,
+          "exposure_pct": 69.67,
+          "benchmark_return_pct": "111.18",
+          "benchmark_max_drawdown_pct": "26.16",
+          "beats_benchmark": false
+        },
+        {
+          "period": "2025",
+          "from": "2025-01-01T00:00:00+00:00",
+          "candles": 334,
+          "return_pct": "3.87",
+          "max_drawdown_pct": "14.68",
+          "sharpe": 0.294,
+          "trades": 14,
+          "exposure_pct": 57.19,
+          "benchmark_return_pct": "-4.78",
+          "benchmark_max_drawdown_pct": "32.03",
+          "beats_benchmark": true
+        }
+      ],
+      "criteria": {
+        "1_sharpe": {
+          "ok": false,
+          "value": "1.044 (B&H 1.515)",
+          "threshold": "> 1.0 et > B&H"
+        },
+        "2_drawdown": {
+          "ok": false,
+          "value": "37.30 %",
+          "threshold": "< 20.0 %"
+        },
+        "3_profit_factor": {
+          "ok": true,
+          "value": "1.762",
+          "threshold": "> 1.3"
+        },
+        "4_trades": {
+          "ok": true,
+          "value": "41",
+          "threshold": "≥ 30"
+        },
+        "5_calmar": {
+          "ok": false,
+          "value": "0.915 (B&H 3.023)",
+          "threshold": "> B&H"
+        },
+        "6_cost_stress": {
+          "ok": true,
+          "value": "55.98 %",
+          "threshold": "> 0 % avec coûts doublés"
+        },
+        "7_regularity": {
+          "ok": true,
+          "value": "4/4 périodes positives",
+          "threshold": "≥ 60%"
+        },
+        "8_holdout_other_pairs": {
+          "ok": false,
+          "value": "non évalué",
+          "threshold": "évalué seulement si 1 à 7 sont remplis"
+        }
+      },
+      "holdout": null,
+      "verdict": "Rejetée"
+    }
+  ],
+  "conclusion": "Aucune famille ne tient la route hors échantillon selon le protocole pré-inscrit. Conclusion honnête : pas de stratégie candidate à ce stade ; on ne relâche pas les seuils."
+}

@@ -1,0 +1,89 @@
+# Configuration du prototype copybot — SIMULATION UNIQUEMENT.
+# Les chemins relatifs sont résolus par rapport à ce fichier.
+
+[simulation]
+mode = "paper"                       # seule valeur acceptée
+seed = 42                            # graine : même graine = même simulation
+initial_capital = "10000"            # capital fictif (texte = précision exacte)
+currency = "USD"
+start = 2026-01-05T14:30:00Z         # début de la simulation (UTC)
+
+[execution]
+latency_seconds = 0                  # retard entre la décision et l'exécution
+slippage_model = "fixed_bps"         # "none", "fixed_bps" ou "random_bps"
+slippage_bps = "5"                   # 5 points de base = 0,05 % défavorable
+fee_per_order = "1.00"               # frais fixes par ordre
+fee_bps = "0"                        # frais proportionnels
+allow_fractional = true              # fractions d'actions autorisées
+quantity_step = "0.0001"             # arrondi (toujours vers le bas) des quantités
+
+[risk]
+symbol_whitelist = ["AAPL", "MSFT", "NVDA", "AMZN", "GOOGL", "TSLA", "SPY"]
+max_position_pct = "20"              # une position ne dépasse pas 20 % du capital
+max_order_notional = "2500"          # montant maximal d'un ordre
+min_order_notional = "10"            # ordres trop petits ignorés
+max_orders_per_day = 20
+max_signal_age_seconds = 86400       # signal reçu il y a plus d'un jour = refusé (supprimer la ligne = pas de limite)
+max_drawdown_pct = "25"              # arrêt d'urgence au-delà de -25 % depuis le plus haut
+oversell_policy = "reject"           # "reject" ou "clip" (ramener à la quantité détenue)
+require_stop_loss = false
+
+[market]
+source = "synthetic"                 # "synthetic" (graine) ou "csv"
+# csv_file = "../data/samples/prices.csv"   # colonnes : time,symbol,open,high,low,close
+bar_minutes = 60                     # une barre de prix par heure
+horizon_days = 180                   # durée couverte par les prix simulés
+annual_drift = "0.08"                # tendance annuelle moyenne
+annual_volatility = "0.30"           # volatilité annuelle
+gap_probability = "0.01"             # probabilité d'un saut de prix à l'ouverture d'une barre
+gap_max_pct = "8"                    # amplitude maximale d'un saut (%)
+default_initial_price = "100"
+initial_prices = { AAPL = "190", MSFT = "420", NVDA = "130", AMZN = "185", GOOGL = "170", TSLA = "250", SPY = "560" }
+# Modèle « source informée » (pédagogique, désactivé par défaut) : après chaque trade d'origine,
+# le prix dérive dans le sens du trade de +informed_alpha_pct % au total, dont la moitié est
+# acquise après informed_half_life_days jours. Copier en retard ne capture que ce qui reste.
+# Activable aussi avec l'option --informed de `copybot run` et `copybot sweep-latency`.
+informed_signals = false
+informed_alpha_pct = "4"
+informed_half_life_days = "7"
+
+[data]
+# Phase 1 : collecte de vraies données crypto via ccxt (API publiques, aucune clé nécessaire).
+# Idéalement, la même plateforme que celle où le bot tradera (mêmes prix que l'exécution).
+exchange = "binance"                       # identifiant ccxt : binance, kraken, bybit, okx, coinbase…
+symbols = ["BTC/USDT", "ETH/USDT"]         # paires AU COMPTANT uniquement (pas de « :USDT » = futures)
+timeframes = ["1h", "4h", "1d"]            # swing : 4h et 1d pour décider, 1h pour le suivi
+history_start = 2020-01-01T00:00:00Z       # début de l'historique à télécharger (UTC)
+db_path = "../data/market.duckdb"          # base locale (ignorée par git)
+page_limit = 1000                          # bougies par requête
+max_retries = 5                            # nouvelles tentatives en cas d'erreur réseau ou de limite de requêtes
+outlier_robust_z = "12"                    # variation signalée si son score robuste (MAD) dépasse 12…
+outlier_min_move_pct = "10"                # …ET si elle dépasse 10 % en une bougie
+stale_min_candles = 6                      # prix figé : 6 bougies identiques sans volume
+
+[backtest]
+# Phase 2 : backtest sur les vraies bougies de la base (copybot backtest).
+exchange = "bybit"
+symbol = "BTC/USDT"
+timeframe = "1d"
+initial_capital = "10000"                  # en devise de cotation (USDT)
+taker_fee_pct = "0.1"                      # ordres au marché, stops : à vérifier sur votre plateforme
+maker_fee_pct = "0.1"                      # take-profit (ordre limite)
+slippage_bps = "5"                         # 0,05 % défavorable sur les ordres au marché et les stops
+quantity_step = "0.000001"                 # pas de quantité (BTC)
+min_notional = "5"                         # ordre minimal (USDT)
+close_at_end = true                        # liquide la position à la fin (résultat net de frais)
+output_dir = "../outputs/backtests"
+
+[sources]
+channel_file = "../data/samples/channel_signals.txt"
+channel_name = "channel:demo"
+disclosure_file = "../data/samples/disclosures.json"
+disclosure_copy_notional = "500"           # montant acheté par déclaration d'achat copiée
+disclosure_partial_sale_pct = "50"         # vente partielle déclarée -> on vend 50 % de notre position
+portfolio_file = "../data/samples/portfolio_snapshots.json"
+portfolio_min_weight_change_pct = "0.5"    # écart de poids ignoré en dessous de 0,5 point
+portfolio_mirror_initial = true            # le 1er instantané déclenche les achats initiaux
+
+[output]
+directory = "../outputs"

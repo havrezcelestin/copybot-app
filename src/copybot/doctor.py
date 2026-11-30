@@ -1,0 +1,317 @@
+"""Diagnostic global en une passe : ``copybot doctor``.
+
+Contrôles (aucun appel réseau, base ouverte en lecture seule) :
+1. environnement : version de Python, dépendances obligatoires et facultatives ;
+2. configuration : fichier valide, mode simulation ;
+3. base DuckDB : présence, ouverture, intégrité (doublons, bougies impossibles, alignement) ;
+4. fraîcheur et qualité des séries de recherche (BTC/USDT, ETH/USDT, SOL/USDT en 1d) ;
+5. intégrité des journaux JSONL des simulations (``outputs/**/journal.jsonl``) ;
+6. protocole v1 et réserve finale : empreinte de la pré-inscription (aucune modification),
+   seuils du code identiques, journal de la réserve, dernier verdict de ``copybot research``.
+
+Statuts : OK, ATTENTION (à surveiller, n'empêche rien), ÉCHEC (à corriger). Code de retour 1 s'il
+y a au moins un ÉCHEC, 0 sinon.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import importlib.metadata
+import json
+import sys
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+UTC = timezone.utc
+OK, WARN, FAIL = "OK", "ATTENTION", "ÉCHEC"
+
+# Empreinte SHA-256 de docs/phase3_preregistration.md (fins de ligne normalisées en \n), annexe A1
+# comprise. Toute modification du protocole v1 la change : doctor le signale en ÉCHEC. Une nouvelle
+# annexe légitime exige de mettre à jour cette valeur DÉLIBÉRÉMENT, dans un changement séparé.
+PREREG_V1_SHA256 = "409ae9489d69fb998cb206b15449f78285be8c0421c7cdc4b4ec87e3de78a7be"
+
+# Seuils du protocole v1 tels que pré-inscrits (section 4) : comparés à ceux du code.
+PREREG_V1_THRESHOLDS = {
+    "min_sharpe": 1.0,
+    "max_drawdown_pct": 20.0,
+    "min_profit_factor": 1.3,
+    "min_trades": 30,
+    "min_positive_windows": 0.6,
+    "min_holdout_sharpe": 0.5,
+    "train_bars": 730,
+    "test_bars": 180,
+    "step_bars": 180,
+    "min_train_trades": 3,
+}
+
+REQUIRED = ("pydantic", "pandas", "duckdb", "ccxt")
+OPTIONAL = ("streamlit", "plotly", "pytest", "ruff")
+
+
+@dataclass(frozen=True)
+class Check:
+    section: str
+    name: str
+    status: str
+    detail: str
+
+
+def normalized_sha256(path: Path) -> str:
+    text = path.read_text(encoding="utf-8").replace("\r\n", "\n")
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+# --------------------------------------------------------------------------- #
+
+
+def check_environment() -> list[Check]:
+    out = []
+    v = sys.version_info
+    out.append(
+        Check("Environnement", "Python", OK if v >= (3, 11) else FAIL, f"{v.major}.{v.minor}.{v.micro} (3.11 minimum)")
+    )
+    for pkg in REQUIRED + OPTIONAL:
+        try:
+            version = importlib.metadata.version(pkg)
+            out.append(Check("Environnement", pkg, OK, version))
+        except importlib.metadata.PackageNotFoundError:
+            status = FAIL if pkg in REQUIRED else WARN
+            hint = 'pip install -e ".[data]"' if pkg in REQUIRED else 'pip install -e ".[dashboard,dev]"'
+            out.append(Check("Environnement", pkg, status, f"absent ({hint})"))
+    return out
+
+
+def check_config(config_path: str | None):
+    from copybot.config import ConfigError, load_settings
+
+    try:
+        settings = load_settings(config_path)
+    except ConfigError as exc:
+        return None, [Check("Configuration", "settings.toml", FAIL, str(exc).splitlines()[0])]
+    return settings, [
+        Check("Configuration", "settings.toml", OK, f"valide, mode {settings.simulation.mode} (simulation uniquement)")
+    ]
+
+
+def check_database(
+    db: Path, settings, *, now: datetime, pairs: list[str], exchange: str, timeframe: str = "1d"
+) -> list[Check]:
+    from copybot.data.quality import check_series
+    from copybot.data.store import CandleStore
+    from copybot.data.timeframes import last_closed_open_ms, tf_ms, to_ms
+
+    if not db.is_file():
+        return [Check("Base de données", str(db.name), FAIL, f"introuvable ({db}) : copybot data fetch")]
+    try:
+        store = CandleStore(db, read_only=True)
+    except Exception as exc:  # fichier verrouillé, corrompu, version incompatible…
+        return [Check("Base de données", str(db.name), FAIL, f"ouverture impossible : {exc}")]
+    out = []
+    with store:
+        integ = store.integrity()
+        if not integ.get("ok"):
+            out.append(Check("Base de données", "intégrité", FAIL, json.dumps(integ, ensure_ascii=False)))
+        else:
+            out.append(
+                Check(
+                    "Base de données",
+                    "intégrité",
+                    OK,
+                    f"{integ['candles']} bougies, {integ['series']} séries, 0 doublon, 0 bougie impossible, "
+                    f"0 horodatage non aligné, {integ['ingest_runs']} collectes journalisées",
+                )
+            )
+        expected = last_closed_open_ms(now, timeframe)
+        d = settings.data
+        for pair in pairs:
+            df = store.load(exchange, pair, timeframe)
+            name = f"{exchange} {pair} {timeframe}"
+            if df.empty:
+                out.append(
+                    Check(
+                        "Données",
+                        name,
+                        FAIL,
+                        f"absente : copybot data fetch --exchange {exchange} --symbols {pair} --timeframes {timeframe}",
+                    )
+                )
+                continue
+            last = df["ts_utc"].iloc[-1].to_pydatetime()
+            lag = (expected - to_ms(last)) // tf_ms(timeframe)
+            status = OK if lag <= 0 else (WARN if lag <= 3 else FAIL)
+            fresh = "à jour" if lag <= 0 else f"en retard de {lag} bougie(s) clôturée(s)"
+            rep = check_series(
+                df,
+                timeframe,
+                robust_z=float(d.outlier_robust_z),
+                min_move_pct=float(d.outlier_min_move_pct),
+                stale_min=d.stale_min_candles,
+            )
+            if not rep.ok:
+                status = FAIL
+            warnings = ", ".join(f"{k} {v}" for k, v in rep.counts.items()) or "aucun avertissement"
+            out.append(
+                Check(
+                    "Données",
+                    name,
+                    status,
+                    f"dernière bougie {last:%Y-%m-%d} ({fresh}), {rep.candles} bougies, "
+                    f"complétude {rep.completeness_pct:.2f} %, {'aucune erreur' if rep.ok else 'ERREURS'} "
+                    f"({warnings})",
+                )
+            )
+    return out
+
+
+def check_journals(root: Path) -> list[Check]:
+    files = sorted(root.rglob("journal.jsonl")) if root.is_dir() else []
+    if not files:
+        return [Check("Journaux", "journal.jsonl", OK, f"aucun journal de simulation dans {root}")]
+    bad = []
+    for f in files:
+        try:
+            records = [json.loads(line) for line in f.read_text(encoding="utf-8").splitlines() if line.strip()]
+            seq_ok = [r["seq"] for r in records] == list(range(1, len(records) + 1))
+            bounds_ok = bool(records) and records[0]["type"] == "run_start" and records[-1]["type"] == "run_end"
+            if not (seq_ok and bounds_ok):
+                bad.append(f"{f.relative_to(root)} (séquence ou bornes)")
+        except (OSError, ValueError, KeyError) as exc:
+            bad.append(f"{f.relative_to(root)} ({type(exc).__name__})")
+    if bad:
+        return [Check("Journaux", "journal.jsonl", FAIL, f"{len(bad)}/{len(files)} invalides : {'; '.join(bad[:5])}")]
+    return [
+        Check(
+            "Journaux",
+            "journal.jsonl",
+            OK,
+            f"{len(files)} journaux valides (JSON, séquence continue, début et fin présents)",
+        )
+    ]
+
+
+def check_protocol(docs: Path, research_dir: Path) -> list[Check]:
+    from copybot.backtest.research import Protocol
+
+    out = []
+    prereg = docs / "phase3_preregistration.md"
+    if not prereg.is_file():
+        out.append(Check("Protocole v1", "pré-inscription", FAIL, f"introuvable : {prereg}"))
+    else:
+        digest = normalized_sha256(prereg)
+        out.append(
+            Check(
+                "Protocole v1",
+                "pré-inscription",
+                OK if digest == PREREG_V1_SHA256 else FAIL,
+                "inchangée (empreinte SHA-256 conforme)"
+                if digest == PREREG_V1_SHA256
+                else f"MODIFIÉE : empreinte {digest[:12]}… ≠ {PREREG_V1_SHA256[:12]}…",
+            )
+        )
+    p = Protocol()
+    diffs = {k: (getattr(p, k), v) for k, v in PREREG_V1_THRESHOLDS.items() if getattr(p, k) != v}
+    out.append(
+        Check(
+            "Protocole v1",
+            "seuils du code",
+            OK if not diffs else FAIL,
+            "identiques à la pré-inscription" if not diffs else f"différents : {diffs}",
+        )
+    )
+
+    log = docs / "phase3_holdout_log.md"
+    if not log.is_file():
+        out.append(
+            Check(
+                "Protocole v1",
+                "réserve finale",
+                OK,
+                "INTACTE : jamais consultée (aucune famille n'a rempli les critères 1 à 7)",
+            )
+        )
+    else:
+        rows = [
+            line for line in log.read_text(encoding="utf-8").splitlines() if line.startswith("| 20")
+        ]  # lignes datées
+        families = [r.split("|")[2].strip() for r in rows]
+        dup = sorted({f for f in families if families.count(f) > 1})
+        status = WARN if dup else OK
+        out.append(
+            Check(
+                "Protocole v1",
+                "réserve finale",
+                status,
+                f"consultée {len(rows)} fois ({', '.join(families)})"
+                + (f" ; PLUSIEURS FOIS pour {', '.join(dup)}" if dup else ""),
+            )
+        )
+
+    reports = sorted(research_dir.glob("*/research_report.json")) if research_dir.is_dir() else []
+    conform = []
+    for r in reports:
+        try:
+            data = json.loads(r.read_text(encoding="utf-8"))
+            if data.get("protocol_conforms"):
+                conform.append((data.get("generated_utc", ""), r.parent.name, data))
+        except (OSError, ValueError):
+            continue
+    if not conform:
+        out.append(Check("Protocole v1", "dernier verdict", WARN, "aucun rapport conforme : copybot research"))
+    else:
+        when, name, data = max(conform)
+        verdicts = ", ".join(f"{f['family']} {f['verdict']}" for f in data.get("families", []))
+        out.append(Check("Protocole v1", "dernier verdict", OK, f"{name} ({when[:10]}) : {verdicts}"))
+    return out
+
+
+# --------------------------------------------------------------------------- #
+
+
+def run_doctor(
+    config_path: str | None = None,
+    db: str | Path | None = None,
+    *,
+    now: datetime | None = None,
+    docs: Path | None = None,
+    outputs: Path | None = None,
+) -> list[Check]:
+    now = now or datetime.now(UTC)
+    checks = check_environment()
+    settings, cfg_checks = check_config(config_path)
+    checks += cfg_checks
+    if settings is None:
+        return checks
+    from copybot.backtest.research import Protocol
+
+    p = Protocol()
+    db_path = Path(db) if db else settings.data.db_path
+    checks += check_database(
+        db_path, settings, now=now, pairs=[p.symbol, *p.other_pairs], exchange=p.exchange, timeframe=p.timeframe
+    )
+    out_root = outputs or settings.output.directory
+    checks += check_journals(out_root)
+    checks += check_protocol(docs or PROJECT_ROOT / "docs", settings.backtest.output_dir.parent / "research")
+    return checks
+
+
+def summary(checks: list[Check]) -> dict[str, Any]:
+    counts = {s: sum(c.status == s for c in checks) for s in (OK, WARN, FAIL)}
+    return {"ok": counts[FAIL] == 0, "counts": counts}
+
+
+def print_report(checks: list[Check]) -> None:
+    icons = {OK: "✓", WARN: "!", FAIL: "✗"}
+    section = None
+    for c in checks:
+        if c.section != section:
+            section = c.section
+            print(f"\n{section}")
+        print(f"  {icons[c.status]} {c.status:<10} {c.name:<22} {c.detail}")
+    s = summary(checks)
+    print(
+        f"\nBilan : {s['counts'][OK]} OK, {s['counts'][WARN]} attention, {s['counts'][FAIL]} échec(s)"
+        + (" — tout est en ordre." if s["ok"] else " — à corriger.")
+    )

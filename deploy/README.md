@@ -1,0 +1,76 @@
+# Déploiement sur un VPS Linux : mise à jour automatique des données
+
+La collecte est **incrémentale et idempotente**. Chaque exécution ne télécharge que les bougies
+clôturées depuis la dernière bougie connue. Relancer ne crée jamais de doublon, et une exécution
+manquée est rattrapée à la suivante. Aucune clé d'API n'est nécessaire : ce sont des données
+publiques.
+
+## 1. Installation (une fois)
+
+```bash
+sudo useradd --system --create-home --home-dir /opt/copybot copybot
+sudo -u copybot git clone <votre dépôt> /opt/copybot      # ou copie des fichiers
+cd /opt/copybot
+sudo -u copybot python3 -m venv .venv
+sudo -u copybot .venv/bin/pip install -e ".[data]"
+sudo chmod +x deploy/update_data.sh
+sudo -u copybot deploy/update_data.sh                       # 1re collecte (historique complet)
+```
+
+Réglez la plateforme, les paires et les unités de temps dans `config/settings.toml`, section `[data]`.
+
+## 2a. Avec systemd (recommandé)
+
+```bash
+sudo cp deploy/systemd/copybot-data.service deploy/systemd/copybot-data.timer /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now copybot-data.timer
+
+systemctl list-timers copybot-data.timer        # prochaine exécution
+journalctl -u copybot-data.service -n 50        # journal des dernières collectes
+sudo systemctl start copybot-data.service       # lancer une collecte tout de suite
+```
+
+- Le timer s'exécute à **H+5 min (UTC)**, chaque heure. `Persistent=true` rattrape une exécution
+  manquée si le VPS était éteint.
+- Un échec (réseau, plateforme, erreur de qualité) marque le service en **failed**. On pourra y
+  brancher une alerte (`OnFailure=`) en phase 5.
+
+## 2b. Avec cron (alternative)
+
+```cron
+# crontab -e   (utilisateur copybot)
+5 * * * * COPYBOT_DIR=/opt/copybot /opt/copybot/deploy/update_data.sh >> /opt/copybot/data/update.log 2>&1
+```
+
+Cron utilise l'heure du système : vérifiez-la avec `timedatectl`, ou mettez le VPS en UTC avec
+`sudo timedatectl set-timezone UTC`.
+
+## 3. Vérifier
+
+```bash
+/opt/copybot/.venv/bin/copybot doctor        # diagnostic global : base, fraîcheur, journaux, protocole (code 0 = OK)
+/opt/copybot/.venv/bin/copybot data status   # dernière bougie de chaque série (doit avancer chaque heure)
+/opt/copybot/.venv/bin/copybot data check    # code de sortie 0 = aucune bougie impossible
+
+# Journal structuré : une ligne JSON par série et par étape
+journalctl -u copybot-data.service -o cat -n 200 | jq -c 'select(.event=="ingest") | {symbol, timeframe, inserted, last}'
+```
+
+Le script appelle `copybot doctor --json` à la fin de chaque mise à jour. Il échoue, donc le service
+passe en `failed`, si la base est corrompue, si une série contient une bougie impossible ou si la
+pré-inscription du protocole v1 a été modifiée.
+
+**Condition de sortie de la phase 1 (ROADMAP) :** 7 jours de mises à jour automatiques sans
+intervention. Pendant ces 7 jours, `copybot doctor` ne doit signaler aucun échec et les séries
+doivent rester « à jour ».
+
+## Notes
+
+- **Un seul écrivain à la fois.** DuckDB n'accepte qu'un processus en écriture sur la base ;
+  `flock` empêche deux collectes simultanées. Le backtest et le dashboard ouvrent la base en
+  **lecture seule**.
+- **Fréquence.** Avec des bougies de 1 h, 4 h et 1 jour, une collecte par heure suffit : les bougies
+  de 4 h et d'un jour sont simplement récupérées à leur clôture.
+- **Sous Windows** (pour tester localement), le Planificateur de tâches peut lancer
+  `.venv\Scripts\copybot.exe data fetch` toutes les heures.

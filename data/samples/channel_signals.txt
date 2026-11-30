@@ -1,0 +1,54 @@
+# Canal fictif « Signaux Démo » : messages INVENTÉS pour tester le bot.
+# Format : date ISO 8601 avec fuseau | message brut (transmis tel quel au parseur)
+# Le résultat attendu est indiqué en commentaire au-dessus de chaque message.
+
+# OK : achat 1000 $ avec stop-loss
+2026-01-05T15:00:00Z | 🚀 Achat $NVDA 1000 $ SL 120
+# DOUBLON : même message republié 5 minutes plus tard
+2026-01-05T15:05:00Z | 🚀 Achat $NVDA 1000 $ SL 120
+# OK : quantité + stop
+2026-01-05T16:10:00Z | BUY AAPL 5 actions SL 175
+# REFUS parseur (AMBIGUOUS) : formulation vague
+2026-01-06T14:45:00Z | achète un peu d'Apple
+# REFUS risque (POSITION_LIMIT) : 5 x ~420 $ > 20 % du capital
+2026-01-06T18:20:00Z | BUY MSFT 5 actions
+# OK : pourcentage du capital
+2026-01-07T15:30:00Z | Achat MSFT 3 %
+# REFUS parseur (SHORT_NOT_ALLOWED)
+2026-01-07T20:00:00Z | SHORT TSLA 10 actions
+# REFUS parseur (SYMBOL_NOT_ALLOWED) : hors liste autorisée
+2026-01-08T15:00:00Z | BUY GME 10 actions
+# REFUS risque (NO_POSITION) : vente sans position
+2026-01-08T16:00:00Z | SELL AMZN 2 actions
+# REFUS risque (INVALID_STOP) : stop au-dessus du prix (~250 $)
+2026-01-09T15:00:00Z | BUY TSLA 1500 $ SL 300
+# OK : le même signal corrigé
+2026-01-09T15:30:00Z | BUY TSLA 1500 $ SL 225
+# REFUS risque (ORDER_LIMIT) : 5000 $ > 2500 $ par ordre
+2026-01-12T15:00:00Z | BUY SPY 5000 $
+# REFUS parseur (AMBIGUOUS) : nombre sans unité
+2026-01-13T15:00:00Z | BUY AAPL 10
+# REFUS risque (EXCEEDS_HOLDING) : 20 actions vendues, 5 détenues
+2026-01-14T17:00:00Z | SELL AAPL 20 actions
+# OK : vente de la moitié de la position
+2026-01-15T15:00:00Z | Vends 50 % NVDA
+# OK : stop serré (~6 %), peut se déclencher selon les prix simulés
+2026-01-20T15:00:00Z | BUY GOOGL 2 actions SL 160
+# REFUS parseur (AMBIGUOUS) : formulation vague
+2026-01-21T15:00:00Z | maybe buy AMZN?
+# REFUS parseur (INVALID_STOP) : stop-loss sur une vente
+2026-01-22T15:00:00Z | SELL MSFT 1 action SL 380
+# OK : montant
+2026-02-02T15:00:00Z | Achat AMZN 1200 $
+# OK : vente totale
+2026-02-10T15:00:00Z | clôture TSLA tout
+# OK : quantité décimale française + stop-loss avec devise
+2026-02-16T15:00:00Z | BUY AAPL 2,5 titres stop-loss: 170 $
+# REFUS parseur (INVALID_SIZE) : mauvaise devise
+2026-03-02T15:00:00Z | Vente AMZN 1000 €
+# OK : vente totale (EN)
+2026-03-10T15:00:00Z | exit NVDA all
+# OK : pourcentage + cashtag + stop
+2026-03-16T15:00:00Z | BUY $SPY 2 % SL 520
+# OK ou NO_POSITION : dépend du déclenchement éventuel du stop GOOGL du 20/01
+2026-03-23T15:00:00Z | SELL GOOGL 2 actions

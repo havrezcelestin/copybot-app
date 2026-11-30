@@ -1,0 +1,5 @@
+# Fins de ligne : scripts et unités systemd exécutés sous Linux
+*.sh text eol=lf
+deploy/systemd/* text eol=lf
+# Le protocole pré-inscrit : empreinte calculée après normalisation des fins de ligne
+*.md text

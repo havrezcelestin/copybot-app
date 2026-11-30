@@ -1,0 +1,14 @@
+{
+  "_note": "Portefeuille INVENTÉ. Poids en % du capital du fonds ; le reste est du cash. Chaque instantané est publié 45 jours après sa date.",
+  "portfolio": "Fonds fictif Alpha (exemple)",
+  "snapshots": [
+    {"as_of": "2026-01-09T21:00:00Z", "published_at": "2026-02-23T14:00:00Z",
+     "weights": {"AAPL": "15", "MSFT": "12", "NVDA": "10", "BRK.B": "8", "SPY": "20"}},
+    {"as_of": "2026-02-06T21:00:00Z", "published_at": "2026-03-23T14:00:00Z",
+     "weights": {"AAPL": "15.3", "MSFT": "18", "NVDA": "5", "BRK.B": "8", "SPY": "20", "TSLA": "6"}},
+    {"as_of": "2026-03-06T21:00:00Z", "published_at": "2026-04-20T14:00:00Z",
+     "weights": {"AAPL": "10", "MSFT": "18", "SPY": "22", "TSLA": "6", "AMZN": "7"}},
+    {"as_of": "2026-04-03T21:00:00Z", "published_at": "2026-05-18T14:00:00Z",
+     "weights": {"AAPL": "10", "SPY": "22", "TSLA": "12", "AMZN": "7", "GOOGL": "9"}}
+  ]
+}

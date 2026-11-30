@@ -1,0 +1,13 @@
+# Déclenche copybot-data.service 5 minutes après chaque heure pleine (UTC),
+# le temps que la plateforme publie la bougie qui vient de se clôturer.
+[Unit]
+Description=Copybot - mise à jour horaire des données de marché
+
+[Timer]
+OnCalendar=*-*-* *:05:00 UTC
+# Rattrape une exécution manquée (VPS éteint ou redémarré).
+Persistent=true
+RandomizedDelaySec=60
+
+[Install]
+WantedBy=timers.target
