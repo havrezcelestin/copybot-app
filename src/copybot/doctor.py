@@ -35,6 +35,8 @@ PREREG_V1_SHA256 = "409ae9489d69fb998cb206b15449f78285be8c0421c7cdc4b4ec87e3de78
 
 # Empreinte de docs/phase3_preregistration_v2.md (validé le 7 décembre 2026, annexes A1 à A3 comprises), même règle que la v1.
 PREREG_V2_SHA256 = "b1a2a2206ae1671bbf9ae9832fa3b3d7ed66085152ab4059e2689a6a03650a78"
+# Empreinte de docs/phase3_preregistration_v3.md (écrit et figé le 7 décembre 2026), même règle.
+PREREG_V3_SHA256 = "cf02758907eeb5acef56606b30c0004d551aad82f192441bf58ddb92c2029c70"
 
 # Seuils du protocole v1 tels que pré-inscrits (section 4) : comparés à ceux du code.
 PREREG_V1_THRESHOLDS = {
@@ -252,7 +254,48 @@ def check_protocol_v2(docs: Path) -> list[Check]:
             "Protocole v2",
             "réserve finale",
             OK,
-            "INTACTE : jamais consultée" if not log.is_file() else f"consultée (voir {log.name})",
+            f"consultée (voir {log.name})"
+            if log.is_file()
+            else "lue par le protocole v3 (voir phase3_v3_holdout_log.md)"
+            if (docs / "phase3_v3_holdout_log.md").is_file()
+            else "INTACTE : jamais consultée",
+        )
+    )
+    return out
+
+
+def check_protocol_v3(docs: Path) -> list[Check]:
+    """Protocole v3 : pré-inscription figée, registre d'essais intact, gel et réserve."""
+    from copybot.backtest.research_v3 import Paths
+    from copybot.backtest.trials import RegistryError, TrialRegistry
+
+    paths = Paths(docs)
+    if not paths.prereg.is_file():
+        return [Check("Protocole v3", "pré-inscription", FAIL, f"introuvable : {paths.prereg}")]
+    digest = normalized_sha256(paths.prereg)
+    out = [
+        Check(
+            "Protocole v3",
+            "pré-inscription",
+            OK if digest == PREREG_V3_SHA256 else FAIL,
+            "inchangée (empreinte SHA-256 conforme)"
+            if digest == PREREG_V3_SHA256
+            else f"MODIFIÉE : empreinte {digest[:12]}… ≠ {PREREG_V3_SHA256[:12]}…",
+        )
+    ]
+    try:
+        n = TrialRegistry(paths.registry).count()
+        out.append(Check("Protocole v3", "registre d'essais", OK, f"{n} essais, chaîne d'empreintes intacte"))
+    except RegistryError as exc:
+        out.append(Check("Protocole v3", "registre d'essais", FAIL, f"ALTÉRÉ : {exc}"))
+    out.append(
+        Check(
+            "Protocole v3",
+            "réserve finale",
+            OK,
+            f"consultée (voir {paths.holdout_log.name})"
+            if paths.holdout_log.is_file()
+            else ("finalistes gelés, réserve non lue" if paths.finalists.is_file() else "INTACTE : jamais consultée"),
         )
     )
     return out
@@ -362,6 +405,7 @@ def run_doctor(
     checks += check_execution(settings.exec.db_path)
     checks += check_protocol(docs or PROJECT_ROOT / "docs", settings.backtest.output_dir.parent / "research")
     checks += check_protocol_v2(docs or PROJECT_ROOT / "docs")
+    checks += check_protocol_v3(docs or PROJECT_ROOT / "docs")
     return checks
 
 

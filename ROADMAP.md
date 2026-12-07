@@ -231,6 +231,19 @@ indépendamment (buy & hold et croisement de moyennes).
   positifs, combinaisons stables, sauf pour `pullback`, rejetée sur presque tout.
 
 **Condition de passage : NON remplie.** On ne passe pas à la phase 4. Les seuils ne sont pas relâchés.
+
+**Protocole v3 « recherche large, chaque essai compté » : écrit et figé le 7 décembre 2026**
+(`docs/phase3_preregistration_v3.md`).
+- Stratégies d'allocation sur le panier BTC, ETH, SOL (`backtest/allocation.py`), registre d'essais
+  infalsifiable (`docs/results/phase3_v3_trials.jsonl`), Sharpe dégonflé avec N = tous les essais.
+- ✅ Exploration : 58 configurations inscrites ; N = 77 avec les 19 essais v2.
+- ✅ Critères F1 à F6 et gel (`docs/phase3_v3_finalists.md`, rapport `docs/results/phase3_v3_report.md`) :
+  **un seul finaliste**, `vol_target(base=btc_filter(n=50), target=0.3)` : panier investi seulement
+  quand BTC est au-dessus de sa moyenne sur 50 jours, poids réduits si la volatilité dépasse 30 %.
+  Sur le développement (17 août 2019 → 30 novembre 2025) : Sharpe 1,76 contre 0,96 pour le panier à
+  volatilité égale (p = 0,009), Sharpe dégonflé 0,961, drawdown 32 % contre 85 % pour le panier.
+- ⏳ **Réserve finale (1er décembre 2025 → 30 novembre 2026) : pas encore lue.** Elle sera lue une
+  seule fois, sur décision de l'utilisateur. C'est le vrai juge.
 - **Familles à tester en swing :**
   - suivi de tendance (croisements et canaux) ;
   - cassure de range ;

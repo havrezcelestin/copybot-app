@@ -178,6 +178,7 @@ def env(tmp_path):
     docs.mkdir()
     shutil.copy(ROOT / "docs" / "phase3_preregistration.md", docs / "phase3_preregistration.md")
     shutil.copy(ROOT / "docs" / "phase3_preregistration_v2.md", docs / "phase3_preregistration_v2.md")
+    shutil.copy(ROOT / "docs" / "phase3_preregistration_v3.md", docs / "phase3_preregistration_v3.md")
     outputs = tmp_path / "outputs"
     (outputs / "run1").mkdir(parents=True)
     records = [{"seq": 1, "type": "run_start"}, {"seq": 2, "type": "signal"}, {"seq": 3, "type": "run_end"}]

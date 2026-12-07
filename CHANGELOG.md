@@ -23,6 +23,14 @@
 - Recherche v2 lancée le 7 décembre 2026 : **les 4 familles sont rejetées**, la réserve v2 n'a pas
   été lue (`docs/results/phase3_v2_research_report.md`).
 
+### Protocole v3 (en cours)
+- Pré-inscription figée le 7 décembre 2026 (`docs/phase3_preregistration_v3.md`) : recherche large,
+  chaque essai compté dans un registre à empreintes chaînées (`backtest/trials.py`).
+- Moteur d'allocation et 7 familles déclarées (`backtest/allocation.py`), étapes `explore`, `finalize`
+  et `holdout` de `copybot research --protocol v3` (`backtest/research_v3.py`), contrôles `doctor`.
+- 58 essais (77 avec la v2) ; un finaliste gelé : `vol_target(base=btc_filter(n=50), target=0.3)`.
+  Réserve finale pas encore lue.
+
 ### Module d'exécution, étape A (SIMULATION UNIQUEMENT)
 - `copybot exec` : sessions `dry_run` (par défaut) et `paper`, approbations (paper seulement, avec
   auteur, motif et expiration), contrôles de risque (`execution/gate.py`), arrêt d'urgence manuel et

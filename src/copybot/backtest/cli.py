@@ -66,9 +66,15 @@ def add_backtest_parser(sub) -> None:
     )
     r.add_argument(
         "--protocol",
-        choices=("v1", "v2"),
+        choices=("v1", "v2", "v3"),
         default="v1",
-        help="v1 : docs/phase3_preregistration.md (défaut) ; v2 : docs/phase3_preregistration_v2.md",
+        help="v1 : docs/phase3_preregistration.md (défaut) ; v2 et v3 : docs/phase3_preregistration_v2.md, _v3.md",
+    )
+    r.add_argument(
+        "--stage",
+        choices=("explore", "finalize", "holdout"),
+        default=None,
+        help="protocole v3 : explore (essais inscrits au registre), finalize (critères et gel), holdout (réserve)",
     )
     r.add_argument("--config", default=None, help="fichier TOML (défaut : config/settings.toml)")
     r.add_argument("--db", default=None, metavar="FICHIER", help="remplace data.db_path")
@@ -487,7 +493,82 @@ def run_research_v2_cli(args: argparse.Namespace) -> int:
     return 0
 
 
+def run_research_v3_cli(args: argparse.Namespace) -> int:
+    """Protocole v3 : refuse si la pré-inscription a changé ; trois étapes dans l'ordre (explore, finalize, holdout)."""
+    from datetime import timedelta
+
+    from copybot.backtest import research_v3 as r3
+    from copybot.backtest.report import load_candles
+    from copybot.config import load_settings
+    from copybot.data.store import CandleStore
+    from copybot.doctor import PREREG_V3_SHA256, normalized_sha256
+
+    paths = r3.Paths(Path(args.docs_dir) if args.docs_dir else PROJECT_ROOT / "docs")
+    if not paths.prereg.is_file() or normalized_sha256(paths.prereg) != PREREG_V3_SHA256:
+        return _err(f"pré-inscription v3 absente ou MODIFIÉE ({paths.prereg}) : exécution refusée.")
+    if args.stage is None:
+        return _err("protocole v3 : précisez --stage explore, puis finalize, puis holdout")
+    if args.allow_holdout_rerun or any(
+        v is not None for v in (args.dev_end, args.train_bars, args.test_bars, args.step_bars, args.families)
+    ):
+        return _err("le protocole v3 n'accepte aucune modification (dates, fenêtres, familles, 2e lecture)")
+    settings = load_settings(args.config)
+    p = r3.ProtocolV3()
+    engine = r3.Engine(settings.backtest.quantity_step, settings.backtest.min_notional)
+    db = Path(args.db) if args.db else settings.data.db_path
+    if not db.is_file():
+        return _err(f"base introuvable {db}. Lancez d'abord : copybot data fetch")
+
+    def load(end):
+        with CandleStore(db, read_only=True) as store:
+            return {
+                s: [
+                    c
+                    for c in load_candles(store, p.exchange, s, p.timeframe, end=end - timedelta(days=1))
+                    if c.ts < end
+                ]
+                for s in p.symbols
+            }
+
+    try:
+        if args.stage == "explore":
+            recs = r3.explore(load(p.dev_end), p, engine, paths, progress=lambda m: print(f"  … {m}", flush=True))
+            print(f"Registre : {len(recs)} essais v3 inscrits ({paths.registry}).")
+        elif args.stage == "finalize":
+            j = r3.judge(load(p.dev_end), p, engine, paths)
+            paths.report.write_text(r3.render_markdown(j, p), encoding="utf-8")
+            r3.freeze(j, paths)
+            best = sorted(j["rows"], key=lambda x: -x["dsr"])[:5]
+            print(f"Essais comptés : {j['n_trials']} ; Sharpe journalier du hasard : {j['sr0_daily']:.4f}")
+            for x in best:
+                marks = "".join("✓" if v else "✗" for v in x["criteria"].values())
+                print(f"  {x['key']:<45} DSR {x['dsr']:.3f}  p {x['p_value']:.3f}  {marks}")
+            print("Finalistes gelés : " + (", ".join(j["finalists"]) or "AUCUN — la réserve ne sera pas lue"))
+            print(f"Rapport : {paths.report}")
+        else:
+            out = r3.holdout(load(p.holdout_end), p, engine, paths)
+            lines = ["", "## Réserve finale (lue une seule fois)", ""]
+            for x in out:
+                s = x["stats"]
+                marks = " ".join(f"{k} {'✓' if v else '✗'}" for k, v in x["criteria"].items())
+                verdict = "VALIDÉE pour la démo" if x["validated"] else "Rejetée"
+                msg = (
+                    f"`{x['key']}` : rendement {s['return_pct']:.2f} %, Sharpe {s['sharpe']:.3f}, "
+                    f"DD max {s['max_drawdown_pct']:.2f} %, volatilité égale {x['vol_matched']['sharpe']:.3f} — "
+                    f"{marks} → **{verdict}**"
+                )
+                print(msg.replace("`", "").replace("**", ""))
+                lines.append(f"- {msg}")
+            with paths.report.open("a", encoding="utf-8") as fh:
+                fh.write("\n".join(lines) + "\n")
+    except ValueError as exc:
+        return _err(str(exc))
+    return 0
+
+
 def run_research_cli(args: argparse.Namespace) -> int:
+    if getattr(args, "protocol", "v1") == "v3":
+        return run_research_v3_cli(args)
     if getattr(args, "protocol", "v1") == "v2":
         return run_research_v2_cli(args)
     from dataclasses import replace
