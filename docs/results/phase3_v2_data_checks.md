@@ -38,4 +38,5 @@ porte sur BTC, ETH et SOL.
 - ✅ Étape 1 : collecte, qualité, cohérence.
 - ✅ Étape 2 : moteur de portefeuille multi-actifs et ses tests (`tests/test_portfolio.py`).
 - ✅ Étape 3 : bootstrap par blocs, Sharpe dégonflé, références, régimes (`tests/test_inference_references.py`).
-- ⏳ Étape 4 : `copybot research --protocol v2`.
+- ✅ Étape 4 : `copybot research --protocol v2`, lancé le 7 décembre 2026. Verdict : 4 familles rejetées,
+  réserve non lue (`docs/results/phase3_v2_research_report.md`).

@@ -16,6 +16,12 @@
     le taux de fausse alerte sans avantage réel est mesuré (environ 8 % au seuil de 10 %) ;
   - Sharpe dégonflé (critère 9), qui retrouve l'exemple publié par Bailey et López de Prado (0,9004) ;
   - B&H panier rééquilibré chaque mois avec les mêmes coûts, version à volatilité égale, régimes.
+- Étape 4 : `copybot research --protocol v2` (`backtest/research_v2.py`), déroulement précisé dans
+  l'annexe A3 avant toute exécution :
+  - refus si la pré-inscription a changé ou si une valeur du protocole est modifiée ;
+  - les bougies de la réserve ne sont lues que si les critères 1 à 9 sont remplis, une fois par famille.
+- Recherche v2 lancée le 7 décembre 2026 : **les 4 familles sont rejetées**, la réserve v2 n'a pas
+  été lue (`docs/results/phase3_v2_research_report.md`).
 
 ### Module d'exécution, étape A (SIMULATION UNIQUEMENT)
 - `copybot exec` : sessions `dry_run` (par défaut) et `paper`, approbations (paper seulement, avec

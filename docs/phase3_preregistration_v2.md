@@ -209,3 +209,40 @@ Aucune stratégie n'avait été testée sur les données v2 au moment de les éc
    1 + r) pour la stratégie et pour le panier. Baissier : rendement stratégie > 0,5 × rendement
    panier. Haussier : rendement stratégie ≥ 0,3 × rendement panier. S'il manque un régime
    baissier ou haussier, le critère 7 n'est pas rempli.
+
+### A3 — 7 décembre 2026 : déroulement de la recherche v2 (étape 4, avant toute exécution)
+
+Aucun seuil, aucune famille et aucune donnée n'a été changé. Les points ci-dessous précisent les
+sections 2 à 4 telles que `copybot research --protocol v2` (`backtest/research_v2.py`) les applique.
+Aucune stratégie n'avait été lancée sur les données v2 au moment de les écrire.
+
+1. **Fenêtres.** Elles sont découpées sur le calendrier du portefeuille (union des dates des
+   paires) de la période de développement : 730 dates d'apprentissage, 182 de test, décalage de 182.
+2. **Entrée d'une paire.** Une paire prend part à une fenêtre (apprentissage et test) si elle a une
+   bougie à la date de début de l'apprentissage. Son échauffement de 200 bougies se fait donc
+   **dans** cette première fenêtre d'apprentissage, exactement comme BTC dans la première fenêtre
+   (et comme en v1) : les indicateurs n'existent pas avant. La même règle s'applique aux 3 paires ;
+   SOL entre ainsi dans la période de test qui commence vers août 2022.
+3. **Chaque période** (apprentissage ou test) est un passage du moteur de portefeuille avec les
+   limites v2 : l'historique antérieur sert aux indicateurs, les positions sont fermées à la fin
+   de la période (comme en v1), le capital de test est enchaîné. Si aucune combinaison n'atteint
+   10 trades en apprentissage, la période de test reste en cash.
+4. **Coûts.** Base : frais 0,1 % (taker et maker), slippage 5 pb. ×2 : 0,2 % et 10 pb. ×3 : 0,3 % et
+   15 pb. Le pas de quantité et le montant minimal viennent de `config/settings.toml`. Avec des
+   coûts ×2 ou ×3, toute la procédure est refaite, choix des paramètres compris (comme en v1).
+5. **Calmar** = CAGR / drawdown maximal, sur les courbes hors échantillon mises bout à bout
+   (années de 365,25 jours), pour la stratégie et pour le B&H panier.
+6. **Profit factor** = gains bruts / pertes brutes de tous les trades hors échantillon, toutes
+   paires. Sans aucune perte, il est infini (rempli s'il y a au moins un trade).
+7. **Stabilité (critère 8).** Chaque combinaison de la famille est figée sur toutes les périodes de
+   test (même règle d'entrée des paires, capital enchaîné, aucun minimum de trades). Le critère est
+   rempli si (combinaisons au rendement positif) / (combinaisons de la famille) ≥ 2/3.
+8. **Sharpe dégonflé (critère 9).** SR = Sharpe journalier de la courbe hors échantillon de la
+   famille (paramètres choisis fenêtre par fenêtre). V = variance d'échantillon des Sharpe
+   journaliers des **19** combinaisons figées (point 7, toutes familles confondues).
+9. **Réserve finale (critère 10).** Les paramètres sont choisis avec la règle d'apprentissage sur
+   les 730 dernières dates de développement. Le portefeuille est lancé du 1er décembre 2025 au
+   30 novembre 2026 avec 10 000 USDT ; l'historique antérieur sert aux indicateurs.
+   **Les bougies de la réserve ne sont pas lues** tant que les critères 1 à 9 ne sont pas tous
+   remplis. Chaque évaluation est inscrite dans `docs/phase3_v2_holdout_log.md`, et une famille
+   déjà inscrite n'est jamais réévaluée.

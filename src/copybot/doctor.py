@@ -33,8 +33,8 @@ OK, WARN, FAIL = "OK", "ATTENTION", "ÉCHEC"
 # annexe légitime exige de mettre à jour cette valeur DÉLIBÉRÉMENT, dans un changement séparé.
 PREREG_V1_SHA256 = "409ae9489d69fb998cb206b15449f78285be8c0421c7cdc4b4ec87e3de78a7be"
 
-# Empreinte de docs/phase3_preregistration_v2.md (validé le 7 décembre 2026, annexes A1 et A2 comprises), même règle que la v1.
-PREREG_V2_SHA256 = "796ab82bf8465bdfe00fc0abee9af0cdc9c2060ecd4f3c845bf67269f3798289"
+# Empreinte de docs/phase3_preregistration_v2.md (validé le 7 décembre 2026, annexes A1 à A3 comprises), même règle que la v1.
+PREREG_V2_SHA256 = "b1a2a2206ae1671bbf9ae9832fa3b3d7ed66085152ab4059e2689a6a03650a78"
 
 # Seuils du protocole v1 tels que pré-inscrits (section 4) : comparés à ceux du code.
 PREREG_V1_THRESHOLDS = {

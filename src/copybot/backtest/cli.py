@@ -64,6 +64,12 @@ def add_backtest_parser(sub) -> None:
     r = sub.add_parser(
         "research", help="phase 3 : exécute le protocole pré-inscrit et produit le rapport des 8 critères"
     )
+    r.add_argument(
+        "--protocol",
+        choices=("v1", "v2"),
+        default="v1",
+        help="v1 : docs/phase3_preregistration.md (défaut) ; v2 : docs/phase3_preregistration_v2.md",
+    )
     r.add_argument("--config", default=None, help="fichier TOML (défaut : config/settings.toml)")
     r.add_argument("--db", default=None, metavar="FICHIER", help="remplace data.db_path")
     r.add_argument("--families", default=None, metavar="LISTE", help="sous-ensemble des familles (défaut : les 4)")
@@ -85,6 +91,7 @@ def add_backtest_parser(sub) -> None:
     r.add_argument("--train-bars", type=int, default=None, help=argparse.SUPPRESS)
     r.add_argument("--test-bars", type=int, default=None, help=argparse.SUPPRESS)
     r.add_argument("--step-bars", type=int, default=None, help=argparse.SUPPRESS)
+    r.add_argument("--docs-dir", default=None, help=argparse.SUPPRESS)  # tests : dossier des pré-inscriptions
     r.set_defaults(func=run_research_cli)
 
 
@@ -387,7 +394,102 @@ def run_walkforward_cli(args: argparse.Namespace) -> int:
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
 
+def run_research_v2_cli(args: argparse.Namespace) -> int:
+    """Protocole v2 : refuse de s'exécuter si la pré-inscription a changé ; la réserve n'est lue qu'au besoin."""
+    from datetime import timedelta
+
+    from copybot.backtest.report import load_candles
+    from copybot.backtest.research_v2 import Engine, ProtocolV2, render_markdown, run_research_v2, save_report
+    from copybot.config import load_settings
+    from copybot.data.store import CandleStore
+    from copybot.doctor import PREREG_V2_SHA256, normalized_sha256
+
+    docs = Path(args.docs_dir) if getattr(args, "docs_dir", None) else PROJECT_ROOT / "docs"
+    prereg = docs / "phase3_preregistration_v2.md"
+    if not prereg.is_file() or normalized_sha256(prereg) != PREREG_V2_SHA256:
+        return _err(
+            f"pré-inscription v2 absente ou MODIFIÉE ({prereg}) : exécution refusée. "
+            "Une précision se fait par annexe datée, puis mise à jour délibérée de l'empreinte."
+        )
+    if args.allow_holdout_rerun or any(
+        v is not None for v in (args.dev_end, args.train_bars, args.test_bars, args.step_bars)
+    ):
+        return _err("le protocole v2 n'accepte aucune modification (dates, fenêtres, 2e lecture de la réserve)")
+    settings = load_settings(args.config)
+    p = ProtocolV2()
+    engine = Engine(settings.backtest.quantity_step, settings.backtest.min_notional)
+    db = Path(args.db) if args.db else settings.data.db_path
+    if not db.is_file():
+        return _err(f"base introuvable {db}. Lancez d'abord : copybot data fetch")
+
+    def load(end):
+        with CandleStore(db, read_only=True) as store:
+            return {
+                s: [
+                    c
+                    for c in load_candles(store, p.exchange, s, p.timeframe, end=end - timedelta(days=1))
+                    if c.ts < end
+                ]
+                for s in p.symbols
+            }
+
+    dev = load(p.dev_end)  # AUCUNE bougie de la réserve
+    missing = [s for s, cs in dev.items() if len(cs) < 2]
+    if missing:
+        return _err(
+            f"bougies manquantes pour {', '.join(missing)}. Lancez : copybot data fetch --exchange "
+            f"{p.exchange} --symbols {','.join(missing)} --timeframes {p.timeframe}"
+        )
+    families = [f.strip() for f in args.families.split(",")] if args.families else None
+    log = Path(args.holdout_log) if args.holdout_log else docs / "phase3_v2_holdout_log.md"
+    try:
+        report = run_research_v2(
+            dev,
+            p,
+            engine,
+            load_holdout=lambda: load(p.holdout_end),
+            holdout_log=log,
+            families=families,
+            progress=lambda m: print(f"  … {m}", flush=True),
+        )
+    except ValueError as exc:
+        return _err(str(exc))
+
+    print()
+    print(
+        f"Protocole v2 — hors échantillon {report['oos_from']} → {report['oos_to']} "
+        f"({report['test_periods']} périodes), réserve finale {'LUE' if report['holdout_read'] else 'non lue'}"
+    )
+    print(f"  {'famille':<11}{'rendement':>11}{'DD max':>9}{'Sharpe':>8}{'trades':>8}  critères 1-10  verdict")
+    fams = report["families"]
+    if fams:
+        b = fams[0]["basket"]
+        print(
+            f"  {'B&H panier':<11}{b['return_pct']:>9.2f} %{b['max_drawdown_pct']:>7.2f} %{b['sharpe']:>8.3f}{'—':>8}"
+        )
+    for f in fams:
+        o = f["oos"]
+        marks = "".join("✓" if c["ok"] else "✗" for c in f["criteria"].values())
+        print(
+            f"  {f['family']:<11}{o['return_pct']:>9.2f} %{o['max_drawdown_pct']:>7.2f} %{o['sharpe']:>8.3f}"
+            f"{f['trades']:>8}  {marks:<14} {f['verdict']}"
+        )
+    print()
+    print(report["conclusion"])
+    if not args.no_export:
+        out = _out_dir(settings.backtest.output_dir.parent / "research", args.name, "phase3_v2")
+        if out is None:
+            return 1
+        files = save_report(report, out)
+        print(f"Rapport : {files['markdown'].resolve()}")
+    else:
+        render_markdown(report)
+    return 0
+
+
 def run_research_cli(args: argparse.Namespace) -> int:
+    if getattr(args, "protocol", "v1") == "v2":
+        return run_research_v2_cli(args)
     from dataclasses import replace
 
     from copybot.backtest.report import load_candles

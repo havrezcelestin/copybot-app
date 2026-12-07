@@ -152,7 +152,7 @@ indépendamment (buy & hold et croisement de moyennes).
 
 **Condition :** le moteur retrouve exactement des résultats connus, par exemple acheter et garder, ou une stratégie triviale calculée à la main.
 
-### Phase 3 : recherche de stratégies (la plus importante) ❌ *1er protocole : aucune stratégie retenue*
+### Phase 3 : recherche de stratégies (la plus importante) ❌ *protocoles v1 et v2 : aucune stratégie retenue*
 
 **Avancement :**
 - ✅ Protocole pré-inscrit avant tout test : `docs/phase3_preregistration.md`. Les précisions
@@ -205,7 +205,32 @@ indépendamment (buy & hold et croisement de moyennes).
     `backtest/references.py`). Règles précisées dans l'annexe A2, avant tout test. Le Sharpe dégonflé
     retrouve l'exemple publié (0,9004) ; le bootstrap est vérifié contre un calcul lent et son taux
     de fausse alerte est mesuré (environ 8 % au seuil de 10 %).
-  - ⏳ **Étape 4 :** `copybot research --protocol v2`.
+  - ✅ **Étape 4 :** `copybot research --protocol v2` (`backtest/research_v2.py`). Déroulement précisé
+    dans l'annexe A3, avant toute exécution. La commande refuse de tourner si la pré-inscription a
+    changé, et ne lit les bougies de la réserve que si les critères 1 à 9 sont remplis.
+- **Recherche v2 lancée le 7 décembre 2026, protocole conforme** (`docs/results/phase3_v2_research_report.md`).
+
+**Verdict v2 : aucune famille retenue, aucune prometteuse. Les 4 sont rejetées. Réserve v2 non lue.**
+
+| Hors échantillon (17 août 2019 → 8 août 2025, 12 périodes) | Rendement | DD max | Sharpe | Profit factor | Trades |
+|---|---|---|---|---|---|
+| B&H panier | +2 365 % | 81,5 % | 1,11 | — | — |
+| `trend_ma` | +23,2 % | 4,6 % | 0,92 | 1,81 | 192 |
+| `breakout` | +112,4 % | 6,7 % | 1,49 | 4,43 | 86 |
+| `pullback` | −3,2 % | 4,8 % | −0,34 | 0,80 | 155 |
+| `tsmom_vol` | +34,5 % | 4,8 % | 1,17 | 2,00 | 295 |
+
+- **Critère 1 (Sharpe contre le panier à volatilité égale) :** aucune famille. `breakout` a un
+  Sharpe un peu plus haut que sa référence (1,49 contre 1,40), mais l'écart peut venir du hasard
+  (p = 0,34, il faudrait < 0,10).
+- **Critère 9 (Sharpe dégonflé ≥ 0,90) :** aucune famille. Le plus proche est `breakout` (0,88).
+- **Critère 7 (régimes) :** aucune famille. Les stratégies perdent très peu en marché baissier
+  (2 périodes), mais ne prennent pas 30 % du gain du panier en marché haussier (+5 844 % composés).
+  Avec 0,5 % de risque par trade, l'exposition reste faible : la règle était hors de portée.
+- **Ce qui tient :** drawdowns de 5 à 7 % contre 81 % pour le panier, coûts ×2 et ×3 encore
+  positifs, combinaisons stables, sauf pour `pullback`, rejetée sur presque tout.
+
+**Condition de passage : NON remplie.** On ne passe pas à la phase 4. Les seuils ne sont pas relâchés.
 - **Familles à tester en swing :**
   - suivi de tendance (croisements et canaux) ;
   - cassure de range ;
