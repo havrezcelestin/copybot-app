@@ -201,7 +201,10 @@ indépendamment (buy & hold et croisement de moyennes).
     (6 stratégies). Les règles du portefeuille sont vérifiées par des calculs faits à la main :
     taille selon le risque, plafond de 1,5 %, plafonds d'exposition, priorité, calendrier. Le
     non-accès au futur est vérifié sur 3 paires.
-  - ⏳ **Étape 3 :** bootstrap par blocs, Sharpe dégonflé, références, régimes.
+  - ✅ **Étape 3 :** bootstrap par blocs, Sharpe dégonflé, références, régimes (`backtest/inference.py`,
+    `backtest/references.py`). Règles précisées dans l'annexe A2, avant tout test. Le Sharpe dégonflé
+    retrouve l'exemple publié (0,9004) ; le bootstrap est vérifié contre un calcul lent et son taux
+    de fausse alerte est mesuré (environ 8 % au seuil de 10 %).
   - ⏳ **Étape 4 :** `copybot research --protocol v2`.
 - **Familles à tester en swing :**
   - suivi de tendance (croisements et canaux) ;

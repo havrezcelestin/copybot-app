@@ -165,3 +165,47 @@ n'avait été testée sur les données v2 au moment de les écrire.
 7. **Validation du moteur.** En mode de taille « stratégie » (la taille demandée par la stratégie,
    comme en v1) et sans plafonds, ses résultats sur une seule paire sont **identiques à la décimale
    près** à ceux du moteur v1. C'est vérifié par les tests pour les 6 stratégies.
+
+### A2 — 7 décembre 2026 : règles précises des statistiques et des références (étape 3, avant tout test)
+
+Aucun seuil, aucune famille et aucune donnée n'a été changé. Les points ci-dessous précisent les
+sections 3 et 4 telles que le code (`backtest/inference.py`, `backtest/references.py`) les applique.
+Aucune stratégie n'avait été testée sur les données v2 au moment de les écrire.
+
+1. **Rendements journaliers.** Rendements simples de la courbe de valeur, d'une clôture à la
+   suivante, sur les périodes de test mises bout à bout (capital enchaîné).
+2. **Sharpe annualisé** = moyenne / écart-type (de population) × √365,25, comme dans `metrics.py`.
+3. **Bootstrap du critère 1.**
+   - Bootstrap **circulaire** par blocs fixes de 30 jours ; les **mêmes** blocs sont tirés pour la
+     stratégie et pour sa référence (rendements appariés).
+   - 5 000 tirages ; débuts de blocs tirés avec `random.Random(42)` de Python.
+   - Statistique : d = Sharpe(stratégie) − Sharpe(référence). Probabilité que ce soit dû au
+     hasard : p = (1 + nombre de tirages où d* − d ≥ d) / (5 000 + 1) (test centré, unilatéral).
+   - Critère 1 rempli si d > 0 **et** p < 0,10.
+4. **Sharpe dégonflé (critère 9)**, formule de Bailey et López de Prado (2014) :
+   - Sharpe **journalier, non annualisé**, de la famille sur ses rendements hors échantillon ;
+   - asymétrie et kurtosis (non excédentaire) de ces rendements, moments de population ;
+   - T = nombre de rendements journaliers ; N = 19 essais ;
+   - V = variance **d'échantillon** des Sharpe journaliers des 19 combinaisons, chacune figée sur
+     toutes les périodes de test ;
+   - SR0 = √V × ((1 − γ) Φ⁻¹(1 − 1/N) + γ Φ⁻¹(1 − 1/(N e))), γ = 0,5772… (Euler) ; SR0 = 0 si N = 1 ;
+   - DSR = Φ((SR − SR0) √(T − 1) / √(1 − asymétrie × SR + (kurtosis − 1) / 4 × SR²)).
+5. **B&H panier.**
+   - Paires disponibles un jour donné : celles qui ont une bougie ce jour-là et dont le début
+     d'échange est atteint (le même que pour la stratégie).
+   - Achat à parts égales à l'ouverture de la première bougie de la période, puis rééquilibrage à
+     l'ouverture de la première bougie de chaque mois. Une nouvelle paire entre au rééquilibrage
+     suivant.
+   - Mêmes coûts que la stratégie (frais taker, slippage, arrondis prudents) ; ventes avant achats ;
+     les achats sont réduits si le cash ne suffit pas.
+   - Valorisation à la clôture (dernière clôture connue si une paire n'a pas de bougie ce jour-là).
+6. **B&H panier à volatilité égale**, sur chaque période de test :
+   - w = volatilité de la stratégie / volatilité du B&H panier sur cette période, plafonné à 1
+     (w = 0 si la volatilité du panier est nulle) ;
+   - valeur = capital de début × (w × panier / panier de début + 1 − w) : la part en cash ne
+     rapporte rien et ne coûte rien ; capital enchaîné d'une période à l'autre.
+7. **Régimes (critère 7).** Le régime d'une période est donné par le rendement du B&H panier sur
+   cette période. Pour un régime, les rendements des périodes sont **composés** (produit des
+   1 + r) pour la stratégie et pour le panier. Baissier : rendement stratégie > 0,5 × rendement
+   panier. Haussier : rendement stratégie ≥ 0,3 × rendement panier. S'il manque un régime
+   baissier ou haussier, le critère 7 n'est pas rempli.

@@ -10,6 +10,12 @@
   - taille selon le risque (0,5 %), risque ouvert plafonné à 1,5 %, plafonds d'exposition ;
   - priorité BTC, puis ETH, puis SOL ; calendrier commun aux paires ;
   - identique au moteur v1 sur une seule paire.
+- Étape 3 : statistiques et références (`backtest/inference.py`, `backtest/references.py`), règles
+  précisées dans l'annexe A2 avant tout test :
+  - bootstrap par blocs apparié (critère 1), vérifié contre un calcul lent jour par jour, et dont
+    le taux de fausse alerte sans avantage réel est mesuré (environ 8 % au seuil de 10 %) ;
+  - Sharpe dégonflé (critère 9), qui retrouve l'exemple publié par Bailey et López de Prado (0,9004) ;
+  - B&H panier rééquilibré chaque mois avec les mêmes coûts, version à volatilité égale, régimes.
 
 ### Module d'exécution, étape A (SIMULATION UNIQUEMENT)
 - `copybot exec` : sessions `dry_run` (par défaut) et `paper`, approbations (paper seulement, avec
