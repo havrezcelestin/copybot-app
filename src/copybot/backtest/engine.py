@@ -29,6 +29,7 @@ la fois, quantités arrondies VERS LE BAS au pas de la paire, montant minimal pa
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime
 from decimal import ROUND_CEILING, ROUND_FLOOR, Decimal
@@ -40,6 +41,7 @@ from copybot.backtest.models import (
     EnterLong,
     EquityPoint,
     ExitLong,
+    FillEvent,
     History,
     PositionView,
     RaiseStop,
@@ -84,6 +86,10 @@ class BacktestResult:
     rejections: list[Rejection] = field(default_factory=list)
     equity_curve: list[EquityPoint] = field(default_factory=list)
     open_position: PositionView | None = None
+    fill_events: list[FillEvent] = field(default_factory=list)
+    forced_exits: list[int] = field(default_factory=list)  # bougies où la durée maximale a imposé une sortie
+    pending_action: Action | None = None  # action décidée à la dernière bougie, pas encore exécutée
+    pending_forced_exit: bool = False
 
     @property
     def final_equity(self) -> Decimal:
@@ -105,10 +111,13 @@ class Backtester:
         min_notional: Decimal = Decimal(5),
         close_at_end: bool = True,
         start_index: int = 0,
+        decide: Callable[[int, Context, Action | None], Action | None] | None = None,
+        decide_on_last: bool = False,
     ) -> None:
         if len(candles) < 2:
             raise ValueError("au moins 2 bougies sont nécessaires")
-        if not 0 <= start_index <= len(candles) - 2:
+        last_allowed = len(candles) - (1 if decide_on_last else 2)
+        if not 0 <= start_index <= last_allowed:
             raise ValueError("start_index doit laisser au moins 2 bougies à trader")
         for a, b in zip(candles, candles[1:]):
             if b.ts <= a.ts:
@@ -127,6 +136,14 @@ class Backtester:
         self.min_notional = Decimal(min_notional)
         self.close_at_end = close_at_end
         self.start_index = start_index
+        # Point de décision optionnel : reçoit chaque action proposée par la stratégie et renvoie
+        # celle à appliquer (ou None). Sert au module d'exécution (contrôles, journal). Par défaut :
+        # l'action de la stratégie telle quelle, ce qui laisse le backtest inchangé.
+        self.decide = decide
+        # En exécution réelle ou simulée, la dernière bougie clôturée est justement celle sur laquelle
+        # il faut décider (l'ordre partira à l'ouverture suivante, pas encore connue).
+        self.decide_on_last = decide_on_last
+        self.result: BacktestResult | None = None
 
     @classmethod
     def from_config(
@@ -194,10 +211,11 @@ class Backtester:
             candles=len(candles) - k,
             start=first.ts,
             end=last.ts + self.step,
-            reference_open=candles[k + 1].open,
+            reference_open=candles[min(k + 1, len(candles) - 1)].open,
             last_close=last.close,
             initial_capital=self.initial_capital,
         )
+        self.result = result
         self.cash = self.initial_capital
         self.pos: _Position | None = None
         self.peak = self.initial_capital
@@ -215,10 +233,12 @@ class Backtester:
             if self.pos is not None:
                 self._raise_trailing_stop(c)
             self._mark(c, result)
-            if i < len(candles) - 1:  # à la dernière bougie, plus aucune ouverture pour exécuter
+            # À la dernière bougie, plus aucune ouverture pour exécuter (sauf en exécution : decide_on_last).
+            if i < len(candles) - 1 or self.decide_on_last:
                 p = self.pos
                 if p is not None and p.max_bars is not None and i - p.entry_index + 1 >= p.max_bars:
                     pending = _MAX_BARS_EXIT  # durée maximale atteinte : sortie à l'ouverture suivante
+                    result.forced_exits.append(i)
                     continue
                 ctx = Context(
                     i,
@@ -230,11 +250,15 @@ class Backtester:
                     self.timeframe,
                 )
                 action = self.strategy.on_candle(ctx)
+                if self.decide is not None:
+                    action = self.decide(i, ctx, action)
                 if isinstance(action, RaiseStop):  # effet immédiat, pour les bougies suivantes
                     self._raise_stop(action, c, result)
                 else:
                     pending = action
 
+        result.pending_forced_exit = pending is _MAX_BARS_EXIT
+        result.pending_action = None if pending is _MAX_BARS_EXIT else pending
         if self.pos is not None:
             if self.close_at_end:
                 self._close(
@@ -306,6 +330,7 @@ class Backtester:
             result.rejections.append(Rejection(c.ts, "INSUFFICIENT_CASH", f"coût {notional + fee} > cash {self.cash}"))
             return
         self.cash -= notional + fee
+        result.fill_events.append(FillEvent(c.ts, i, "buy", qty, price, fee, "entry"))
         self.pos = _Position(
             qty,
             price,
@@ -367,6 +392,7 @@ class Backtester:
         p = self.pos
         notional = p.quantity * price
         fee = self._fee(notional, fee_rate)
+        result.fill_events.append(FillEvent(when, i, "sell", p.quantity, price, fee, reason))
         self.cash += notional - fee
         if self.cash < 0:  # invariant : jamais de cash négatif
             raise AssertionError(f"cash négatif ({self.cash})")

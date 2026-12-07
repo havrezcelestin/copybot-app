@@ -8,7 +8,8 @@ Commandes :
 - ``copybot backtest``      : backtest réaliste sur les bougies de la base (phase 2) ;
 - ``copybot walkforward``   : validation en fenêtres glissantes (phase 2) ;
 - ``copybot research``      : protocole pré-inscrit de la phase 3 ;
-- ``copybot doctor``        : diagnostic global en une passe.
+- ``copybot doctor``        : diagnostic global en une passe ;
+- ``copybot exec …``        : module d'exécution SIMULÉ (dry_run, paper), journal chaîné.
 
 Encodage : sous Windows, la console et les redirections utilisent souvent un
 encodage historique (cp1252, cp850…) qui casse les accents ou fait planter
@@ -347,12 +348,16 @@ def main(argv: list[str] | None = None) -> int:
 
     from copybot.backtest.cli import add_backtest_parser
     from copybot.data.cli import add_data_parser, run_data
+    from copybot.execution.cli import add_exec_parser, run_exec
 
     add_data_parser(sub)
     add_backtest_parser(sub)
+    add_exec_parser(sub)
     for name, sp in sub.choices.items():
         if name == "data":
             sp.set_defaults(func=run_data)
+        elif name == "exec":
+            sp.set_defaults(func=run_exec)
 
     args = parser.parse_args(argv)
     if args.command == "sweep-latency" and args.latencies is None:

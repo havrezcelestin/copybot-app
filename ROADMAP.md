@@ -207,7 +207,18 @@ indépendamment (buy & hold et croisement de moyennes).
 
 **Condition :** au moins une stratégie remplit **tous** ces critères. **Sinon : arrêt ou changement d'approche, sans argent engagé.**
 
-### Phase 4 : gestion du risque complète
+### Phase 4 : gestion du risque complète ⏳ *fondations en place (simulation)*
+
+**Avancement (étape A du module d'exécution, simulation uniquement) :** `copybot exec` avec
+`dry_run` et `paper` :
+- contrôles de risque avant ordre : approbation, risque au stop, exposition, ordres et pertes sur
+  24 h, drawdown, délai, écart de prix ;
+- arrêt d'urgence manuel et automatique ;
+- journal SQLite chaîné en ajout seul ;
+- parité stricte avec le backtest.
+
+Conception : `docs/EXECUTION_DESIGN_draft.md`. Les étapes B (démo) et C (réel) ne sont pas construites.
+
 - Taille des positions selon le risque (perte maximale fixe si le stop est touché).
 - Limites de perte par jour, par semaine et au total ; plafonds d'exposition et de corrélation.
 - Arrêts automatiques en cas d'anomalie, et rapprochement des positions avec la plateforme.

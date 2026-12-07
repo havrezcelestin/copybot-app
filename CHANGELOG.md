@@ -1,5 +1,23 @@
 # Historique des versions
 
+## Non publié
+
+### Module d'exécution, étape A (SIMULATION UNIQUEMENT)
+- `copybot exec` : sessions `dry_run` (par défaut) et `paper`, approbations (paper seulement, avec
+  auteur, motif et expiration), contrôles de risque (`execution/gate.py`), arrêt d'urgence manuel et
+  automatique.
+- Journal `data/execution.sqlite` :
+  - SQLite en WAL, **en ajout seul** (déclencheurs SQL anti-modification et anti-suppression) ;
+  - **chaînage SHA-256** vérifié ligne à ligne (`copybot exec verify`, `copybot doctor`).
+- Chaque bougie est journalisée : déclencheur, évaluation (valeurs des indicateurs), décision (chaque
+  contrôle), ordre, exécutions.
+- **Parité stricte avec le moteur de backtest**, testée pour 6 stratégies, en un passage et en plusieurs.
+- **Protection de la réserve finale v1 :** aucun rejeu de sa période sur les séries du protocole.
+- **Moteur :** point de décision optionnel `decide`, relevé `fill_events`, `decide_on_last` ;
+  comportement par défaut inchangé.
+- **Aucun adaptateur de courtier :** modes `demo` et `live` hors périmètre et refusés.
+- 551 tests.
+
 ## 1.0.0 — 30 novembre 2026
 
 Première version stable. Simulation uniquement : aucun ordre réel, aucune clé de courtier.

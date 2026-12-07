@@ -6,6 +6,7 @@ outputs/
 # Données de marché et secrets : jamais dans git
 data/*.duckdb
 data/*.duckdb.wal
+data/execution.sqlite*
 data/parquet/
 .env
 .ruff_cache/

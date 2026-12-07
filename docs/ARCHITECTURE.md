@@ -55,6 +55,7 @@ Ce prototype fonctionne toujours. Il est documenté dans [PROTOTYPE_COPY_TRADING
 | `backtest/strategy.py`, `swing.py` | Interface `Strategy`, références (`buy_and_hold`, `sma_cross`) et les 4 familles de la phase 3. Registre `STRATEGIES`. |
 | `backtest/walkforward.py` | Fenêtres glissantes et comparaison par périodes. |
 | `backtest/research.py` | Protocole v1 : courbe enchaînée, critères, verdict, réserve, rapport. |
+| `execution/` | **Module d'exécution simulé** (`dry_run`, `paper`) : `gate` (contrôles), `journal` (SQLite WAL, ajout seul, chaînage SHA-256), `runner` (sessions, rejeu dans le même moteur que le backtest), `cli`. Conception : [EXECUTION_DESIGN_draft.md](EXECUTION_DESIGN_draft.md). |
 | `doctor.py` | Diagnostic global (section 6). |
 
 ## 3. Politique numérique
@@ -106,6 +107,9 @@ les trades commencent à k.
 | **Fenêtres glissantes sans chevauchement** | Paramètres choisis sur `candles[:début_du_test]` seulement ; périodes de test consécutives ; capital enchaîné | `test_backtest_phase2.py::test_walk_forward_never_peeks_at_test_period`, `test_make_windows` |
 | **Pré-inscription** | Protocole écrit avant les tests ; changements seulement en annexe datée ; empreinte SHA-256 contrôlée | `test_release.py::test_preregistration_v1_untouched`, `copybot doctor` |
 | **Réserve à usage unique** | Évaluée seulement si les critères 1 à 7 sont remplis ; journal `docs/phase3_holdout_log.md` ; deuxième évaluation refusée | `test_phase3.py::test_holdout_evaluated_once`, `test_run_research_structure_and_holdout_gating` |
+| **Exécution simulée identique au backtest** | Le module d'exécution rejoue les bougies dans `Backtester`, via le point de décision `decide` | `test_execution.py::test_strict_parity_with_backtester` (6 stratégies, 1 et 6 passages) |
+| **Journal infalsifiable** | SQLite en ajout seul (déclencheurs SQL) et chaînage SHA-256 vérifié ligne à ligne | `test_execution.py::test_verify_detects_tampering_even_without_triggers` |
+| **Aucun ordre réel** | Seuls `dry_run` et `paper` existent (config, sessions, contrôles) | `test_execution.py::test_no_real_mode_session`, `test_gate_refuses_non_simulation_modes` |
 | **Tests sans réseau** | Les connexions sont bloquées dans les tests de données, de backtest et de recherche | `test_data.py::test_network_guard_is_active` |
 
 ## 6. Exploitation

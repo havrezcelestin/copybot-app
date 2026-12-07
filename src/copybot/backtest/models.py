@@ -244,6 +244,19 @@ class Trade:
 
 
 @dataclass(frozen=True)
+class FillEvent:
+    """Exécution unitaire relevée par le moteur (entrée ou sortie), dans l'ordre chronologique."""
+
+    time: datetime
+    index: int  # index de la bougie où l'exécution a lieu
+    side: str  # "buy" ou "sell"
+    quantity: Decimal
+    price: Decimal
+    fee: Decimal
+    reason: str  # entry, signal, stop_loss, trailing_stop, take_profit, max_bars, end
+
+
+@dataclass(frozen=True)
 class Rejection:
     time: datetime
     reason: str

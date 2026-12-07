@@ -192,6 +192,41 @@ def check_journals(root: Path) -> list[Check]:
     ]
 
 
+def check_execution(path: Path) -> list[Check]:
+    """Journal d'exécution (simulation) : chaîne d'empreintes, ajout seul, modes autorisés."""
+    from copybot.execution.gate import ALLOWED_MODES
+    from copybot.execution.journal import ExecutionJournal, JournalError
+
+    if not path.is_file():
+        return [Check("Exécution (simulation)", "journal", OK, "pas encore de journal (aucune session créée)")]
+    try:
+        with ExecutionJournal(path, read_only=True) as j:
+            v = j.verify()
+            modes = {r["mode"] for r in j.query("SELECT DISTINCT mode FROM sessions")}
+            sessions = j.count("sessions")
+            mode = j.journal_mode
+    except (JournalError, Exception) as exc:  # fichier verrouillé ou illisible
+        return [Check("Exécution (simulation)", "journal", FAIL, f"lecture impossible : {exc}")]
+    out = [
+        Check(
+            "Exécution (simulation)",
+            "journal",
+            OK if v.ok else FAIL,
+            f"{v.detail}, mode {mode}, {sessions} session(s)" if v.ok else f"ALTÉRÉ : {v.detail}",
+        )
+    ]
+    bad = sorted(modes - set(ALLOWED_MODES))
+    out.append(
+        Check(
+            "Exécution (simulation)",
+            "modes",
+            OK if not bad else FAIL,
+            "dry_run / paper uniquement, aucun mode réel" if not bad else f"modes interdits : {bad}",
+        )
+    )
+    return out
+
+
 def check_protocol(docs: Path, research_dir: Path) -> list[Check]:
     from copybot.backtest.research import Protocol
 
@@ -293,6 +328,7 @@ def run_doctor(
     )
     out_root = outputs or settings.output.directory
     checks += check_journals(out_root)
+    checks += check_execution(settings.exec.db_path)
     checks += check_protocol(docs or PROJECT_ROOT / "docs", settings.backtest.output_dir.parent / "research")
     return checks
 

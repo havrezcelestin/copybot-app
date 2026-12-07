@@ -217,6 +217,22 @@ class BacktestConfig(_Strict):
         return v
 
 
+class ExecConfig(_Strict):
+    """Module d'exécution (étape A) : SIMULATION UNIQUEMENT. Aucun mode réel n'existe dans ce code."""
+
+    db_path: Path = Path("data/execution.sqlite")
+    default_mode: Literal["dry_run", "paper"] = "dry_run"  # « demo » et « live » : hors périmètre
+    require_stop_loss: bool = True
+    max_risk_per_trade_pct: Decimal = Field(default=Decimal(1), gt=0, le=100)
+    max_position_pct: Decimal = Field(default=Decimal(100), gt=0, le=100)
+    max_orders_per_day: int = Field(default=4, ge=1, le=1000)
+    max_daily_loss_pct: Decimal = Field(default=Decimal(5), gt=0, le=100)
+    max_drawdown_pct: Decimal = Field(default=Decimal(25), gt=0, le=100)
+    max_decision_delay_minutes: int = Field(default=120, ge=1, le=10080)
+    max_price_deviation_pct: Decimal = Field(default=Decimal(5), gt=0, le=100)
+    approval_days: int = Field(default=30, ge=1, le=365)
+
+
 class SourcesConfig(_Strict):
     channel_file: Path | None = None
     channel_name: str = Field(default="channel:demo", min_length=1)
@@ -243,6 +259,7 @@ class Settings(_Strict):
     market: MarketConfig = MarketConfig()
     data: DataConfig = DataConfig()
     backtest: BacktestConfig = BacktestConfig()
+    exec: ExecConfig = ExecConfig()
     sources: SourcesConfig = SourcesConfig()
     output: OutputConfig = OutputConfig()
 
@@ -277,6 +294,7 @@ def _resolve_paths(data: dict[str, Any], base_dir: Path) -> None:
         ("market", ("csv_file",)),
         ("data", ("db_path",)),
         ("backtest", ("output_dir",)),
+        ("exec", ("db_path",)),
     ):
         block = data.get(section)
         if not isinstance(block, dict):

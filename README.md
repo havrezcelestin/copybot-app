@@ -18,7 +18,7 @@ un protocole scientifique strict.**
 | **Moteur** | Backtest bougie par bougie en `Decimal` : exécution à l'ouverture suivante, frais et slippage, stop-loss et take-profit liés, stop suiveur monotone, durée maximale, sans levier. |
 | **Validation** | Fenêtres glissantes sans chevauchement, comparaison par période, coûts doublés, combinaisons voisines, protocole **pré-inscrit** et réserve finale à usage unique. |
 | **Résultat v1** | **4 familles de stratégies testées, 4 rejetées.** Aucune ne bat le buy & hold hors échantillon à risque égal. Voir [Résultats](#résultats-v1--synthèse-honnête). |
-| **Qualité** | 499 tests (sans réseau), `ruff` propre, `copybot doctor` pour l'état global. |
+| **Qualité** | 551 tests (sans réseau), `ruff` propre, `copybot doctor` pour l'état global. |
 
 ## Démarrage rapide
 
@@ -56,6 +56,7 @@ Chaque commande a une aide (`--help`). Codes de retour :
 | `copybot backtest` | Backtest d'une stratégie : `--strategy`, `--param nom=valeur`, `--periods year\|half\|quarter\|N`, `--start`, `--end`, `--fee-pct`, `--slippage-bps`. |
 | `copybot walkforward` | Fenêtres glissantes : `--grid nom=v1,v2`, `--train-bars`, `--test-bars`, `--objective sharpe\|return\|calmar`. |
 | `copybot research` | Protocole v1 pré-inscrit : rapport Markdown et JSON sur les 8 critères, et verdict. |
+| `copybot exec …` | **Module d'exécution SIMULÉ** (`dry_run` par défaut, `paper`) : sessions, approbations, contrôles de risque, arrêt d'urgence, journal SQLite chaîné en ajout seul (`create`, `approve`, `revoke`, `run`, `status`, `log`, `kill`, `release`, `verify`). Aucun ordre réel possible. Voir [docs/EXECUTION_DESIGN_draft.md](docs/EXECUTION_DESIGN_draft.md). |
 | `copybot check-config` | Validation de `config/settings.toml`. |
 | `copybot run`, `copybot sweep-latency` | Prototype de copy trading sur signaux fictifs (voir [docs/PROTOTYPE_COPY_TRADING.md](docs/PROTOTYPE_COPY_TRADING.md)). |
 | `streamlit run dashboard/app.py` | Dashboard local du prototype. |
@@ -129,13 +130,14 @@ config/settings.toml        configuration commentée (mode paper imposé)
 src/copybot/
   data/                     phase 1 : ccxt, ingestion, DuckDB, qualité, intégrité
   backtest/                 phases 2-3 : moteur, indicateurs, stratégies, walk-forward, protocole
+  execution/                module d'exécution simulé : contrôles, journal chaîné, sessions dry_run / paper
   doctor.py                 diagnostic global
   cli.py                    commande « copybot »
   eyes/ parser/ arms/ …     prototype de copy trading (signaux fictifs)
 dashboard/app.py            dashboard Streamlit du prototype
 deploy/                     script de mise à jour, timer systemd, exemple cron
 docs/                       architecture, protocoles (v1 figé, brouillon v2), archive du prototype
-tests/                      499 tests pytest, sans réseau
+tests/                      551 tests pytest, sans réseau
 ROADMAP.md                  feuille de route et état de chaque phase
 CHANGELOG.md                historique des versions
 ```
@@ -146,7 +148,7 @@ et `.venv/`.
 ## Développement
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest           # 499 tests, environ 1 minute, aucun appel réseau
+.\.venv\Scripts\python.exe -m pytest           # 551 tests, environ 1 minute, aucun appel réseau
 .\.venv\Scripts\ruff.exe check .               # lint
 .\.venv\Scripts\ruff.exe format --check .      # formatage
 .\.venv\Scripts\copybot.exe doctor             # état de l'installation et du protocole

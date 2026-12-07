@@ -75,6 +75,21 @@ min_notional = "5"                         # ordre minimal (USDT)
 close_at_end = true                        # liquide la position à la fin (résultat net de frais)
 output_dir = "../outputs/backtests"
 
+[exec]
+# Module d'exécution — SIMULATION UNIQUEMENT (étape A). Modes : dry_run (défaut) ou paper.
+# Aucun mode réel n'existe dans ce code ; « demo » et « live » sont refusés.
+db_path = "../data/execution.sqlite"       # journal en ajout seul, chaîné (SQLite, WAL)
+default_mode = "dry_run"                   # dry_run : décide et journalise, sans aucun ordre
+require_stop_loss = true                   # toute entrée doit avoir un stop
+max_risk_per_trade_pct = "1"               # perte maximale si le stop est touché (% du capital)
+max_position_pct = "100"                   # exposition maximale sur la paire (% du capital, sans levier)
+max_orders_per_day = 4
+max_daily_loss_pct = "5"                   # au-delà : plus d'entrée ce jour-là
+max_drawdown_pct = "25"                    # au-delà : arrêt d'urgence automatique (entrées bloquées)
+max_decision_delay_minutes = 120           # bougie trop ancienne (déclencheur « live ») : refus
+max_price_deviation_pct = "5"              # écart maximal entre prix de décision et dernier prix connu
+approval_days = 30                         # durée de validité d'une approbation
+
 [sources]
 channel_file = "../data/samples/channel_signals.txt"
 channel_name = "channel:demo"
