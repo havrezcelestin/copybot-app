@@ -29,7 +29,8 @@
 - Moteur d'allocation et 7 familles déclarées (`backtest/allocation.py`), étapes `explore`, `finalize`
   et `holdout` de `copybot research --protocol v3` (`backtest/research_v3.py`), contrôles `doctor`.
 - 58 essais (77 avec la v2) ; un finaliste gelé : `vol_target(base=btc_filter(n=50), target=0.3)`.
-  Réserve finale pas encore lue.
+  Réserve finale lue une seule fois (déc. 2025 → nov. 2026) : +6,5 %, Sharpe 0,39 < 0,5 → **Rejetée**
+  (le panier perd 41 % sur la même année).
 
 ### Module d'exécution, étape A (SIMULATION UNIQUEMENT)
 - `copybot exec` : sessions `dry_run` (par défaut) et `paper`, approbations (paper seulement, avec

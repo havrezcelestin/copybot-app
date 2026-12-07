@@ -242,8 +242,13 @@ indépendamment (buy & hold et croisement de moyennes).
   quand BTC est au-dessus de sa moyenne sur 50 jours, poids réduits si la volatilité dépasse 30 %.
   Sur le développement (17 août 2019 → 30 novembre 2025) : Sharpe 1,76 contre 0,96 pour le panier à
   volatilité égale (p = 0,009), Sharpe dégonflé 0,961, drawdown 32 % contre 85 % pour le panier.
-- ⏳ **Réserve finale (1er décembre 2025 → 30 novembre 2026) : pas encore lue.** Elle sera lue une
-  seule fois, sur décision de l'utilisateur. C'est le vrai juge.
+- ✅ **Réserve finale (1er décembre 2025 → 30 novembre 2026) lue une seule fois le 7 décembre 2026**
+  (`docs/phase3_v3_holdout_log.md`) : rendement **+6,5 %**, drawdown 18,5 %, Sharpe **0,39**.
+  H1 ✓, H2 ✗ (Sharpe < 0,5), H3 ✓, H4 ✓. **Verdict : Rejetée.**
+  Sur la même année, le B&H panier perd 41 % (drawdown 50 %) : la protection a fonctionné, mais le
+  seuil de Sharpe fixé à l'avance n'est pas atteint, et on ne le relâche pas.
+
+**Verdict v3 : aucune stratégie validée pour la démo.** La réserve v3 est consommée.
 - **Familles à tester en swing :**
   - suivi de tendance (croisements et canaux) ;
   - cassure de range ;

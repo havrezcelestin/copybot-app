@@ -74,3 +74,7 @@ Finalistes gelés : `vol_target(base=btc_filter(n=50), target=0.3)`
 | 32 | `rel_momentum(lookback=90, k=2)` | 1136.5 % | 67.6 % | 0.961 | 1.116 | 0.711 | 0.399 | 636.4 % | 1.05 / 0.87 | 645 | ✗✗✗✓✓✓ |
 
 F1 Sharpe dégonflé ≥ 0,95 · F2 Sharpe > volatilité égale (p < 0,05) · F3 DD ≤ 35 % et ≤ 60 % du panier · F4 rendement > 0 avec coûts ×3 · F5 Sharpe > 0 dans chaque moitié · F6 ≥ 50 ordres.
+
+## Réserve finale (lue une seule fois)
+
+- `vol_target(base=btc_filter(n=50), target=0.3)` : rendement 6.48 %, Sharpe 0.393, DD max 18.51 %, volatilité égale -0.913 — H1 ✓ H2 ✗ H3 ✓ H4 ✓ → **Rejetée**
