@@ -187,6 +187,18 @@ indépendamment (buy & hold et croisement de moyennes).
   de ces familles, c'est-à-dire se protéger en marché baissier (2022), n'a pas pu y être mesuré.
 
 **Condition de passage : NON remplie.** On ne passe pas à la phase 4. Les seuils ne sont pas relâchés.
+
+**Protocole v2 multi-cycles : validé et figé le 7 décembre 2026** (`docs/phase3_preregistration_v2.md`).
+- **Décisions :** Binance en USDT depuis 2017 ; BTC, ETH et SOL ; les 10 critères du brouillon tels
+  quels ; 0,5 % de risque par trade et 1,5 % au total.
+- **Mêmes stratégies :** les 4 familles et les 19 combinaisons de la v1, sans changement.
+- **Réserve v2 :** 1er décembre 2025 → 30 novembre 2026, jamais consultée.
+- **Avancement (section 5) :**
+  - ✅ **Étape 1 :** historique Binance collecté (complétude 100 %, aucune erreur) et cohérence avec
+    Bybit validée (corrélation ≥ 0,99986, écart médian ≤ 2,03 pb). Voir `docs/results/phase3_v2_data_checks.md`.
+  - ⏳ **Étape 2 :** moteur de portefeuille multi-actifs.
+  - ⏳ **Étape 3 :** bootstrap par blocs, Sharpe dégonflé, références, régimes.
+  - ⏳ **Étape 4 :** `copybot research --protocol v2`.
 - **Familles à tester en swing :**
   - suivi de tendance (croisements et canaux) ;
   - cassure de range ;

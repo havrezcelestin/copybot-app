@@ -17,7 +17,17 @@ from copybot.backtest.research import Protocol
 from copybot.cli import main
 from copybot.data import cli as data_cli
 from copybot.data.store import CandleStore
-from copybot.doctor import FAIL, OK, PREREG_V1_SHA256, PREREG_V1_THRESHOLDS, WARN, normalized_sha256, run_doctor
+from copybot.doctor import (
+    FAIL,
+    OK,
+    PREREG_V1_SHA256,
+    PREREG_V1_THRESHOLDS,
+    PREREG_V2_SHA256,
+    WARN,
+    check_protocol_v2,
+    normalized_sha256,
+    run_doctor,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 UTC = timezone.utc
@@ -167,6 +177,7 @@ def env(tmp_path):
     docs = tmp_path / "docs"
     docs.mkdir()
     shutil.copy(ROOT / "docs" / "phase3_preregistration.md", docs / "phase3_preregistration.md")
+    shutil.copy(ROOT / "docs" / "phase3_preregistration_v2.md", docs / "phase3_preregistration_v2.md")
     outputs = tmp_path / "outputs"
     (outputs / "run1").mkdir(parents=True)
     records = [{"seq": 1, "type": "run_start"}, {"seq": 2, "type": "signal"}, {"seq": 3, "type": "run_end"}]
@@ -294,3 +305,16 @@ def test_update_script_syntax():
     assert proc.returncode == 0, proc.stderr
     text = (ROOT / "deploy" / "update_data.sh").read_text(encoding="utf-8")
     assert "flock -n" in text and "--json" in text and "doctor" in text and "set -euo pipefail" in text
+
+
+def test_preregistration_v2_frozen_and_guarded(tmp_path):
+    path = ROOT / "docs" / "phase3_preregistration_v2.md"
+    assert normalized_sha256(path) == PREREG_V2_SHA256
+    text = path.read_text(encoding="utf-8")
+    assert "PRÉ-INSCRIPTION" in text and "Binance" in text and "0,5 %" in text and "**≥ 0,90**" in text
+    docs = tmp_path / "docs"
+    docs.mkdir()
+    (docs / "phase3_preregistration_v2.md").write_text(text.replace("> **1,2**", "> **1,0**"), encoding="utf-8")
+    checks = {c.name: c for c in check_protocol_v2(docs)}
+    assert checks["pré-inscription"].status == FAIL and "MODIFIÉE" in checks["pré-inscription"].detail
+    assert "INTACTE" in checks["réserve finale"].detail

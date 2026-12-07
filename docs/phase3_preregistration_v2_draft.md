@@ -1,3 +1,5 @@
+> **Remplacé le 7 décembre 2026** par la version validée et figée : [phase3_preregistration_v2.md](phase3_preregistration_v2.md). Ce brouillon est conservé pour l'historique.
+
 # Phase 3 — Protocole v2 multi-cycles : BROUILLON
 
 > **Statut : BROUILLON, non validé, non exécutable.** Aucun test n'a été lancé selon ce protocole.

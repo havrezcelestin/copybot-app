@@ -1,0 +1,139 @@
+# Phase 3 — Protocole v2 multi-cycles : PRÉ-INSCRIPTION
+
+**Validé le 7 décembre 2026, AVANT tout téléchargement de l'historique long et AVANT tout test.**
+Ce document fige les données, le portefeuille, la méthode, les critères et les verdicts. Toute
+précision ultérieure sera ajoutée **en annexe datée**, sans réécrire le texte ci-dessous et sans
+jamais modifier un seuil. Son empreinte est contrôlée par `copybot doctor` et par les tests.
+
+Il prend la suite du protocole v1 (`docs/phase3_preregistration.md`), qui reste inchangé et dont la
+réserve finale n'a jamais été consultée. Il part du brouillon `docs/phase3_preregistration_v2_draft.md`.
+
+---
+
+## 0. Décisions prises le 7 décembre 2026
+
+| Sujet | Décision |
+|---|---|
+| Source de l'historique long | **Binance au comptant, en USDT** (accès vérifié : BTC et ETH depuis le 17 août 2017, SOL depuis le 11 août 2020) |
+| Paires | **BTC/USDT, ETH/USDT, SOL/USDT** (SOL est gardée) |
+| Critères | les **10 critères** du brouillon, **tels quels** |
+| Risque | **0,5 %** du capital par trade, **1,5 %** de risque ouvert au total, **≤ 50 %** du capital sur une paire |
+
+**Biais déclarés :** le chercheur connaît le verdict v1, la phase 1 (exploration des données Bybit)
+et l'histoire du marché crypto depuis 2017. Trois protections sont prévues : une réserve calendaire
+jamais touchée, des critères relatifs à une référence de même risque, et une correction pour tests
+multiples.
+
+**Ce que ce protocole n'est pas :**
+- **aucune nouvelle famille, aucun nouveau paramètre :** les 4 familles et les 19 combinaisons de
+  la v1 sont reprises **à l'identique** (`src/copybot/backtest/swing.py`, `PHASE3_FAMILIES`) ;
+- **aucun réglage par paire :** une même famille utilise les mêmes paramètres pour les 3 paires.
+
+## 1. Données
+
+| Rôle | Contenu |
+|---|---|
+| **Développement** | Binance, 1d, **17 août 2017 (SOL : 11 août 2020) → 30 novembre 2025** inclus |
+| **Réserve finale v2** | **1er décembre 2025 → 30 novembre 2026** inclus, toutes paires et **toutes plateformes** confondues. Évaluée **une seule fois par famille**, et seulement si les critères 1 à 9 sont remplis |
+| **Après le 30 novembre 2026** | Non utilisé par ce protocole (réservé au suivi « en avant ») |
+
+**Contrôles de données, faits AVANT tout test de stratégie :**
+1. **Qualité** (contrôles de la phase 1) : aucune bougie impossible, trous de plus de 3 jours expliqués.
+2. **Cohérence avec Bybit**, la plateforme d'exécution envisagée. Sur la période commune 5 juillet
+   2021 → 30 novembre 2025 (développement seulement), pour chaque paire, il faut :
+   - une corrélation des rendements journaliers logarithmiques **≥ 0,99** ;
+   - un écart médian absolu entre les rendements journaliers **< 10 points de base**.
+
+   Si une paire échoue, elle est **exclue avant tout test**. Si BTC échoue, le protocole s'arrête.
+
+## 2. Portefeuille multi-paires avec risque agrégé
+
+- **Capital commun :** 10 000 USDT fictifs, au comptant, **sans levier ni vente à découvert**.
+- **Signaux indépendants par paire,** avec la même famille et les mêmes paramètres partout.
+- **Taille :** chaque entrée risque **0,5 %** du capital total (valeur du portefeuille à la clôture
+  de décision) entre le prix d'entrée et le stop. Une entrée sans stop est refusée.
+- **Risque ouvert total ≤ 1,5 %** : la somme, sur les positions ouvertes, de la perte possible si
+  chaque stop est touché. Une entrée qui ferait dépasser ce plafond est **refusée**, pas réduite.
+- **Exposition :** ≤ **100 %** du capital au total et ≤ **50 %** sur une même paire (valeur au prix
+  d'entrée). Une entrée qui dépasse est **réduite** jusqu'à la limite, puis refusée si elle tombe
+  sous le montant minimal.
+- **Priorité fixée à l'avance :** si plusieurs entrées sont décidées à la même clôture, elles sont
+  traitées dans l'ordre **BTC, puis ETH, puis SOL**.
+- **Entrée d'une paire :** une paire n'est tradée qu'après 200 bougies d'échauffement, plus une
+  fenêtre d'apprentissage complète (SOL : à partir de fin 2022 environ).
+- **Exécution :** mêmes règles que le moteur v1 :
+  - décision à la clôture, exécution à l'ouverture suivante ;
+  - stop et take-profit liés, avec le stop d'abord si les deux sont touchés dans la même bougie ;
+  - stop suiveur monotone, durée maximale.
+
+> **Prérequis :** un **moteur de portefeuille multi-actifs**, validé comme celui de la phase 2
+> avant toute exécution du protocole. Ses résultats sur une seule paire doivent être **identiques**
+> au moteur v1 (avec la même règle de taille) ; il faut aussi des calculs faits à la main, une
+> vérification du non-accès au futur et des tests des plafonds de risque.
+
+## 3. Validation hors échantillon
+
+- **Fenêtres glissantes sur le portefeuille :**
+  - 730 bougies d'apprentissage, 182 de test, décalage de 182 ;
+  - sans chevauchement, capital enchaîné ;
+  - première période de test vers août 2019.
+- **Choix des paramètres :** sur l'apprentissage seulement, selon le **Sharpe du portefeuille**,
+  avec au moins **10 trades** toutes paires confondues. À égalité, la première combinaison de la
+  grille l'emporte.
+- **Références**, calculées sur exactement les mêmes périodes :
+  - **B&H panier** : parts égales des paires disponibles, rééquilibré le premier jour de chaque mois,
+    avec les mêmes frais ;
+  - **B&H panier à volatilité égale** : B&H panier × w + cash × (1 − w), avec w = volatilité
+    annualisée de la stratégie / celle du B&H panier, plafonné à 1, et calculé **sur la même période
+    de test**.
+- **Régimes de marché,** définis par le B&H panier sur chaque période de test :
+  - **baissier** si le rendement est inférieur à −20 % ;
+  - **haussier** s'il est supérieur à +20 % ;
+  - **neutre** sinon.
+- **Coûts :** 0,1 % de frais et 5 points de base de slippage. Tests de résistance à **×2 et ×3**.
+
+## 4. Critères (tous hors échantillon, sur le portefeuille, frais compris)
+
+| # | Critère | Seuil |
+|---|---|---|
+| 1 | Sharpe | supérieur à celui du **B&H panier à volatilité égale**, avec une probabilité que ce soit dû au hasard **< 10 %** (bootstrap par blocs de 30 jours sur les rendements journaliers appariés, 5 000 tirages, graine 42) |
+| 2 | Drawdown maximal | ≤ **60 %** de celui du B&H panier, **et** ≤ **35 %** en absolu |
+| 3 | Profit factor (tous les trades) | > **1,2** |
+| 4 | Nombre de trades, toutes paires | ≥ **100** hors échantillon (≥ 200 réserve comprise avant toute phase 5) |
+| 5 | Calmar (CAGR / drawdown maximal) | supérieur à celui du B&H panier |
+| 6 | Coûts ×2 et ×3 | rendement hors échantillon > 0 **dans les deux cas** |
+| 7 | Comportement par régime | en régime **baissier** : perte < 50 % de celle du B&H panier ; en régime **haussier** : au moins 30 % de son gain. Chaque règle porte sur l'ensemble des périodes de ce régime, et doit exister au moins une période de chaque régime |
+| 8 | Stabilité | au moins **2/3** des combinaisons de la famille, chacune figée sur toutes les périodes de test, ont un rendement hors échantillon positif |
+| 9 | Tests multiples | **Sharpe dégonflé** (Bailey et López de Prado) **≥ 0,90**, avec 19 essais et la variance des Sharpe des 19 combinaisons |
+| 10 | Réserve finale v2 | rendement > 0 et Sharpe > 0,5 sur le portefeuille, **une seule évaluation**, seulement si 1 à 9 sont remplis |
+
+**Verdicts :**
+- **Retenue** : les 10 critères sont remplis.
+- **Prometteuse** : 1, 3, 5, 6 et 8 sont remplis.
+- **Rejetée** : tous les autres cas.
+
+Si aucune famille n'est retenue, la conclusion sera écrite telle quelle, comme en v1, sans assouplir
+les seuils ni chercher d'autres paramètres.
+
+## 5. Travaux nécessaires avant l'exécution (dans cet ordre)
+
+1. Collecte de l'historique Binance, contrôle de qualité et de cohérence avec Bybit (section 1).
+2. Moteur de portefeuille multi-actifs et ses tests (section 2).
+3. Bootstrap par blocs, Sharpe dégonflé, références (panier, volatilité égale) et régimes, avec
+   des tests sur des cas dont le résultat est connu.
+4. `copybot research --protocol v2`, qui refuse de s'exécuter si l'empreinte de ce fichier ne
+   correspond pas.
+
+## 6. Limites connues
+
+- Les 3 paires sont très corrélées : la diversification est faible.
+- Biais du survivant : on ne teste que des actifs qui existent encore et ont réussi.
+- Le développement se fait sur Binance et l'exécution envisagée sur Bybit, d'où le contrôle de
+  cohérence (section 1).
+- Même réussi, ce protocole ne garantit aucun résultat futur.
+
+---
+
+## Annexes (précisions datées)
+
+*Aucune pour l'instant.*

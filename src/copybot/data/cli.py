@@ -37,6 +37,15 @@ def add_data_parser(sub) -> None:
     c.add_argument("--json", action="store_true", help="journal structuré : une ligne JSON par série")
     c.set_defaults(data_func=_check)
 
+    k = dsub.add_parser("compare", help="cohérence des rendements entre deux plateformes (protocole v2)")
+    k.add_argument("--exchange-a", required=True, help="ex. binance")
+    k.add_argument("--exchange-b", required=True, help="ex. bybit")
+    k.add_argument("--symbols", required=True, metavar="LISTE", help="ex. BTC/USDT,ETH/USDT")
+    k.add_argument("--timeframe", default="1d")
+    k.add_argument("--start", default=None, metavar="DATE", help="début (ISO, UTC)")
+    k.add_argument("--end", default=None, metavar="DATE", help="fin exclue (ISO, UTC)")
+    k.set_defaults(data_func=_compare)
+
     e = dsub.add_parser("export", help="exporte chaque série en Parquet")
     e.add_argument("--out", default=None, metavar="DOSSIER", help="défaut : data/parquet à côté de la base")
     e.set_defaults(data_func=_export)
@@ -234,3 +243,41 @@ def _export(args: argparse.Namespace) -> int:
         print(f"  {f}")
     print(f"{len(files)} fichier(s) Parquet écrit(s) dans {out.resolve()} ({datetime.now():%H:%M:%S}).")
     return 0
+
+
+def _compare(args: argparse.Namespace) -> int:
+    from copybot.data.consistency import V2_MAX_MEDIAN_DIFF_BPS, V2_MIN_CORRELATION, compare_series
+
+    def date(text):
+        if not text:
+            return None
+        t = datetime.fromisoformat(text.replace("Z", "+00:00"))
+        if t.tzinfo is None:
+            raise ValueError(f"date sans fuseau horaire : {text!r} (ajoutez Z pour UTC)")
+        return t
+
+    _, db = _settings_and_db(args)
+    start, end = date(args.start), date(args.end)
+    store = _open_read(db)
+    if store is None:
+        return 1
+    failed = 0
+    print(f"Cohérence {args.exchange_a} / {args.exchange_b} ({args.timeframe}) — seuils : corrélation ≥ "
+          f"{V2_MIN_CORRELATION}, écart médian < {V2_MAX_MEDIAN_DIFF_BPS:g} pb")
+    with store:
+        for sym in _split(args.symbols) or []:
+            a = store.load(args.exchange_a, sym, args.timeframe)
+            b = store.load(args.exchange_b, sym, args.timeframe)
+            if a.empty or b.empty:
+                print(f"  {sym:<10} ÉCHEC : série absente sur {args.exchange_a if a.empty else args.exchange_b}")
+                failed += 1
+                continue
+            r = compare_series(a, b, sym, start=start, end=end)
+            failed += not r.passed
+            if r.correlation is None:
+                print(f"  {sym:<10} ÉCHEC : pas assez de jours communs ({r.days})")
+                continue
+            print(f"  {sym:<10} {'OK   ' if r.passed else 'ÉCHEC'} {r.days} rendements communs "
+                  f"({r.first:%Y-%m-%d} → {r.last:%Y-%m-%d}) : corrélation {r.correlation:.5f}, "
+                  f"écart médian {r.median_abs_diff_bps:.2f} pb, écart moyen des clôtures {r.mean_close_gap_pct:.3f} %")
+    return 1 if failed else 0

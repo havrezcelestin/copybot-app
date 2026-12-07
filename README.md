@@ -52,6 +52,7 @@ Chaque commande a une aide (`--help`). Codes de retour :
 | `copybot data fetch [--json]` | Collecte incrémentale des bougies **clôturées** : `--exchange`, `--symbols`, `--timeframes`, `--since`. |
 | `copybot data status` | Séries en base, période couverte, complétude. |
 | `copybot data check [--json]` | Contrôles de qualité. Erreurs : doublon, alignement, bougie impossible. Avertissements : trou, variation extrême, volume nul, prix figé. |
+| `copybot data compare` | Cohérence des rendements entre deux plateformes (corrélation, écart médian) : `--exchange-a`, `--exchange-b`, `--symbols`, `--start`, `--end`. |
 | `copybot data export` | Un fichier Parquet par série. |
 | `copybot backtest` | Backtest d'une stratégie : `--strategy`, `--param nom=valeur`, `--periods year\|half\|quarter\|N`, `--start`, `--end`, `--fee-pct`, `--slippage-bps`. |
 | `copybot walkforward` | Fenêtres glissantes : `--grid nom=v1,v2`, `--train-bars`, `--test-bars`, `--objective sharpe\|return\|calmar`. |
@@ -117,8 +118,9 @@ enchaînées), frais et slippage compris :
 **Ce verdict est un succès de la méthode, pas un échec du projet :** le protocole a fait exactement
 ce qu'il devait faire, à savoir empêcher de prendre pour un avantage ce qui n'en était pas un.
 
-La suite possible est un **protocole v2 multi-cycles**, encore à l'état de brouillon non validé :
-[docs/phase3_preregistration_v2_draft.md](docs/phase3_preregistration_v2_draft.md). Il prévoit un
+La suite est le **protocole v2 multi-cycles**, **validé et figé le 7 décembre 2026** :
+[docs/phase3_preregistration_v2.md](docs/phase3_preregistration_v2.md). Ses contrôles de données
+sont faits (`docs/results/phase3_v2_data_checks.md`) ; le moteur de portefeuille reste à construire. Il prévoit un
 historique depuis 2017, avec des marchés baissiers dans les périodes de test, un portefeuille
 BTC/ETH/SOL avec un risque agrégé, une comparaison à une référence de même volatilité et une
 correction pour tests multiples.

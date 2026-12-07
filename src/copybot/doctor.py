@@ -33,6 +33,9 @@ OK, WARN, FAIL = "OK", "ATTENTION", "ÉCHEC"
 # annexe légitime exige de mettre à jour cette valeur DÉLIBÉRÉMENT, dans un changement séparé.
 PREREG_V1_SHA256 = "409ae9489d69fb998cb206b15449f78285be8c0421c7cdc4b4ec87e3de78a7be"
 
+# Empreinte de docs/phase3_preregistration_v2.md (validé le 7 décembre 2026), même règle que la v1.
+PREREG_V2_SHA256 = "31f79960648fe28b285af4bbcbf13dafeef8a92401c24e338a30cafe34076d9f"
+
 # Seuils du protocole v1 tels que pré-inscrits (section 4) : comparés à ceux du code.
 PREREG_V1_THRESHOLDS = {
     "min_sharpe": 1.0,
@@ -227,6 +230,34 @@ def check_execution(path: Path) -> list[Check]:
     return out
 
 
+def check_protocol_v2(docs: Path) -> list[Check]:
+    """Protocole v2 : pré-inscription figée, réserve v2 (journal séparé)."""
+    prereg = docs / "phase3_preregistration_v2.md"
+    if not prereg.is_file():
+        return [Check("Protocole v2", "pré-inscription", FAIL, f"introuvable : {prereg}")]
+    digest = normalized_sha256(prereg)
+    out = [
+        Check(
+            "Protocole v2",
+            "pré-inscription",
+            OK if digest == PREREG_V2_SHA256 else FAIL,
+            "inchangée (empreinte SHA-256 conforme)"
+            if digest == PREREG_V2_SHA256
+            else f"MODIFIÉE : empreinte {digest[:12]}… ≠ {PREREG_V2_SHA256[:12]}…",
+        )
+    ]
+    log = docs / "phase3_v2_holdout_log.md"
+    out.append(
+        Check(
+            "Protocole v2",
+            "réserve finale",
+            OK,
+            "INTACTE : jamais consultée" if not log.is_file() else f"consultée (voir {log.name})",
+        )
+    )
+    return out
+
+
 def check_protocol(docs: Path, research_dir: Path) -> list[Check]:
     from copybot.backtest.research import Protocol
 
@@ -330,6 +361,7 @@ def run_doctor(
     checks += check_journals(out_root)
     checks += check_execution(settings.exec.db_path)
     checks += check_protocol(docs or PROJECT_ROOT / "docs", settings.backtest.output_dir.parent / "research")
+    checks += check_protocol_v2(docs or PROJECT_ROOT / "docs")
     return checks
 
 
