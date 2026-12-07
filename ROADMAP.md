@@ -196,7 +196,11 @@ indépendamment (buy & hold et croisement de moyennes).
 - **Avancement (section 5) :**
   - ✅ **Étape 1 :** historique Binance collecté (complétude 100 %, aucune erreur) et cohérence avec
     Bybit validée (corrélation ≥ 0,99986, écart médian ≤ 2,03 pb). Voir `docs/results/phase3_v2_data_checks.md`.
-  - ⏳ **Étape 2 :** moteur de portefeuille multi-actifs.
+  - ✅ **Étape 2 :** moteur de portefeuille multi-actifs (`backtest/portfolio.py`). Règles précisées
+    dans l'annexe A1 du protocole, avant tout test. Il est **identique au moteur v1** sur une paire
+    (6 stratégies). Les règles du portefeuille sont vérifiées par des calculs faits à la main :
+    taille selon le risque, plafond de 1,5 %, plafonds d'exposition, priorité, calendrier. Le
+    non-accès au futur est vérifié sur 3 paires.
   - ⏳ **Étape 3 :** bootstrap par blocs, Sharpe dégonflé, références, régimes.
   - ⏳ **Étape 4 :** `copybot research --protocol v2`.
 - **Familles à tester en swing :**

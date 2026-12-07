@@ -136,4 +136,32 @@ les seuils ni chercher d'autres paramètres.
 
 ## Annexes (précisions datées)
 
-*Aucune pour l'instant.*
+### A1 — 7 décembre 2026 : règles précises du moteur de portefeuille (étape 2, avant tout test)
+
+Aucun seuil, aucune famille et aucune donnée n'a été changé. Les points ci-dessous précisent la
+section 2 telle que le moteur (`src/copybot/backtest/portfolio.py`) l'applique. Aucune stratégie
+n'avait été testée sur les données v2 au moment de les écrire.
+
+1. **Capital de référence.** Le « capital total » d'une entrée est la valeur du portefeuille
+   (cash + positions à leur dernière clôture) à la clôture où la décision est prise.
+2. **Taille.** Quantité = 0,5 % × capital de référence / (prix d'entrée obtenu − stop). Le stop en %
+   est appliqué au prix d'entrée obtenu, comme en v1. La quantité est arrondie au pas inférieur.
+3. **Risque ouvert d'une position** = quantité × max(0 ; prix d'entrée − stop **courant**). Une
+   position dont le stop suiveur est passé au-dessus du prix d'entrée a un risque nul.
+4. **Ordre des contrôles d'une entrée, à l'exécution :**
+   1. pas de position déjà ouverte sur la paire ;
+   2. stop présent et sous le prix ;
+   3. taille selon le risque ;
+   4. réduction aux plafonds d'exposition (50 % par paire, 100 % au total, mesurés au prix
+      d'entrée et rapportés au capital de référence), puis au cash disponible, frais compris ;
+   5. montant minimal ;
+   6. **refus** si le risque ouvert total, entrée comprise, dépasse 1,5 % du capital de référence.
+5. **Une même ouverture :** toutes les **sorties** sont exécutées avant toutes les **entrées**,
+   chacune dans l'ordre de priorité BTC, ETH, SOL. Ensuite, les stops et take-profits de la bougie
+   sont vérifiés paire par paire, dans le même ordre.
+6. **Calendrier.** Le temps du portefeuille est l'union des dates des paires. Une paire sans bougie
+   à une date garde sa dernière clôture pour la valorisation. Une action en attente sur cette paire
+   s'exécute à sa prochaine bougie.
+7. **Validation du moteur.** En mode de taille « stratégie » (la taille demandée par la stratégie,
+   comme en v1) et sans plafonds, ses résultats sur une seule paire sont **identiques à la décimale
+   près** à ceux du moteur v1. C'est vérifié par les tests pour les 6 stratégies.

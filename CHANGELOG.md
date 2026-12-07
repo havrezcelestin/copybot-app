@@ -2,6 +2,15 @@
 
 ## Non publié
 
+### Protocole v2 (en cours)
+- Pré-inscription validée et figée le 7 décembre 2026 (`docs/phase3_preregistration_v2.md`), avec
+  l'annexe A1 sur les règles du moteur de portefeuille. Son empreinte est contrôlée par `doctor`.
+- Étape 1 : historique Binance depuis 2017 et contrôle de cohérence avec Bybit (`copybot data compare`).
+- Étape 2 : moteur de portefeuille multi-actifs (`backtest/portfolio.py`) :
+  - taille selon le risque (0,5 %), risque ouvert plafonné à 1,5 %, plafonds d'exposition ;
+  - priorité BTC, puis ETH, puis SOL ; calendrier commun aux paires ;
+  - identique au moteur v1 sur une seule paire.
+
 ### Module d'exécution, étape A (SIMULATION UNIQUEMENT)
 - `copybot exec` : sessions `dry_run` (par défaut) et `paper`, approbations (paper seulement, avec
   auteur, motif et expiration), contrôles de risque (`execution/gate.py`), arrêt d'urgence manuel et

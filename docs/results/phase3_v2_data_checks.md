@@ -36,6 +36,6 @@ porte sur BTC, ETH et SOL.
 ## Suite (section 5 du protocole)
 
 - ✅ Étape 1 : collecte, qualité, cohérence.
-- ⏳ Étape 2 : moteur de portefeuille multi-actifs et ses tests.
+- ✅ Étape 2 : moteur de portefeuille multi-actifs et ses tests (`tests/test_portfolio.py`).
 - ⏳ Étape 3 : bootstrap par blocs, Sharpe dégonflé, références, régimes.
 - ⏳ Étape 4 : `copybot research --protocol v2`.
