@@ -12,3 +12,4 @@ data/parquet/
 .env
 .ruff_cache/
 data/app-pages/
+.playwright-mcp/
