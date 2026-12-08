@@ -106,6 +106,27 @@ fictifs et le nom de la stratégie (aucune clé, aucun mot de passe, aucune donn
 L'export refuse de publier si ses chiffres diffèrent du journal. Pour voir l'app sur le PC :
 `copybot paper export` puis ouvrir `outputs\app`.
 
+## Cloud GitHub : suivi fictif sans le PC (gratuit)
+
+Le travail quotidien tourne sur les serveurs de GitHub (GitHub Actions), même PC éteint. Le dépôt de
+l'app contient trois branches : `main` (l'app publiée et `.github/workflows/suivi.yml`), `moteur`
+(le code) et `etat` (les journaux, écrits uniquement par le cloud, jamais réécrits).
+
+```powershell
+.\deploy\cloud\mettre_en_ligne.ps1      # une fois, puis après chaque modification du code
+.\deploy\windows\desinstaller_tache.ps1 # la tâche du PC n'est plus utile (un seul écrivain du journal)
+.\deploy\cloudecuperer_etat.ps1       # recopier les journaux du cloud sur le PC (paper status, doctor)
+```
+
+- Prix : adresse Binance « données publiques seulement » (`data-api.binance.vision`), car les
+  serveurs américains de GitHub sont refusés par `api.binance.com`. Mêmes bougies, vérifié : les
+  journaux calculés depuis cette adresse sont identiques à ceux du PC.
+- Versions des bibliothèques figées (`deploy/cloud/requirements.txt`) : les mêmes que le PC qui a
+  fait la vérification.
+- Une erreur (journal qui ne correspond plus, données absentes) arrête le travail : GitHub envoie un
+  e-mail au propriétaire du dépôt. Le dépôt est public : aucun secret, aucune clé, argent fictif.
+- `deploy\windows\publier_app.ps1` ne publie plus rien une fois le cloud en marche.
+
 ## Notes
 
 - **Un seul écrivain à la fois.** DuckDB n'accepte qu'un processus en écriture sur la base ;

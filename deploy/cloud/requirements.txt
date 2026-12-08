@@ -1,0 +1,10 @@
+# Versions FIGÉES pour le suivi dans le cloud : les mêmes que sur le PC qui a vérifié que
+# le cloud calcule exactement pareil (bougies et journaux identiques au centième près).
+# Les indicateurs utilisent des nombres à virgule flottante : changer numpy ou pandas pourrait,
+# très rarement, décaler un signal. Toute mise à jour doit refaire cette vérification.
+numpy==2.5.5
+pandas==3.1.1
+duckdb==2.0.1
+ccxt==4.5.94
+pydantic==2.14.4
+pydantic_core==2.50.5

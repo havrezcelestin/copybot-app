@@ -10,9 +10,24 @@
 
 from __future__ import annotations
 
+import os
 import time
 from collections.abc import Callable
 from typing import Any, Protocol
+
+# Cloud (GitHub Actions) : les serveurs américains reçoivent une erreur 451 sur api.binance.com.
+# Binance publie une adresse réservée aux données publiques (mêmes bougies, aucun compte possible) :
+# https://developers.binance.com/docs/binance-spot-api-docs/faqs/market_data_only
+MARKET_DATA_ENV = "COPYBOT_BINANCE_MARKET_DATA"
+MARKET_DATA_HOST = "https://data-api.binance.vision"
+
+
+def use_market_data_host(exchange: Any) -> None:
+    """Binance au comptant via l'adresse « données publiques seulement » (aucun appel privé possible)."""
+    api = exchange.urls["api"]
+    for key in ("public", "v1"):
+        api[key] = api[key].replace("https://api.binance.com", MARKET_DATA_HOST)
+    exchange.options["fetchMarkets"] = {**exchange.options.get("fetchMarkets", {}), "types": ["spot"]}
 
 
 class DataSourceError(RuntimeError):
@@ -44,7 +59,7 @@ class CcxtClient:
             try:
                 import ccxt as ccxt_module  # noqa: PLC0415
             except ImportError as exc:  # pragma: no cover - dépend de l'installation
-                raise DataSourceError("ccxt n'est pas installé : pip install -e \".[data]\"") from exc
+                raise DataSourceError('ccxt n\'est pas installé : pip install -e ".[data]"') from exc
         self.ccxt = ccxt_module
         cls = getattr(ccxt_module, exchange_id, None)
         if cls is None or not isinstance(cls, type):
@@ -53,6 +68,8 @@ class CcxtClient:
         self.exchange = cls({"enableRateLimit": True})
         if getattr(self.exchange, "apiKey", None) or getattr(self.exchange, "secret", None):
             raise DataSourceError("une clé d'API est configurée : la collecte de données doit rester publique")
+        if exchange_id == "binance" and os.environ.get(MARKET_DATA_ENV) == "1":
+            use_market_data_host(self.exchange)
         self.id = exchange_id
         self.max_retries = max_retries
         self.base_delay = base_delay
@@ -100,6 +117,4 @@ class CcxtClient:
         has = getattr(self.exchange, "has", {}) or {}
         if has.get("fetchOHLCV") is False:
             raise DataSourceError(f"{self.id} ne fournit pas d'historique de bougies (fetchOHLCV)")
-        return self._call(
-            f"bougies {symbol} {timeframe}", self.exchange.fetch_ohlcv, symbol, timeframe, since, limit
-        )
+        return self._call(f"bougies {symbol} {timeframe}", self.exchange.fetch_ohlcv, symbol, timeframe, since, limit)

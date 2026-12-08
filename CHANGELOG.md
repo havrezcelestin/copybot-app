@@ -2,6 +2,14 @@
 
 ## Non publié
 
+### Suivi fictif dans le cloud GitHub (plus besoin du PC)
+- `deploy/cloud/` : travail quotidien GitHub Actions (`suivi.yml`, `suivi.sh`), mise en ligne
+  (`mettre_en_ligne.ps1`) et recopie des journaux sur le PC (`recuperer_etat.ps1`).
+- `COPYBOT_BINANCE_MARKET_DATA=1` : Binance au comptant via `data-api.binance.vision` (adresse
+  « données publiques seulement »), pour les serveurs américains. Bougies et journaux vérifiés
+  identiques à ceux calculés sur le PC ; versions des bibliothèques figées.
+- App : audit (bug de date du challenger, contraste, accessibilité, CSP) et nouvelles vues.
+
 ### Carnet de bord et évolution sous contrôle
 - `docs/evolution_protocol.md`, figé avant le premier jour du duel (empreinte contrôlée par `doctor`) :
   types de problèmes et seuils, revue tous les 91 jours, pistes tirées d'une table fixe, règles de

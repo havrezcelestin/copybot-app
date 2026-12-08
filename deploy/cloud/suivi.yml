@@ -1,0 +1,39 @@
+# Suivi quotidien FICTIF dans le cloud de GitHub : aucun ordre reel, aucune cle, aucun compte de plateforme.
+# Ce fichier est copie dans .github/workflows/ de la branche main du depot de l'app
+# par deploy/cloud/mettre_en_ligne.ps1. Le code vient de la branche " moteur ", les journaux de " etat ".
+name: Suivi quotidien (argent fictif)
+
+on:
+  schedule:
+    - cron: "17 3 * * *"  # chaque jour vers 3 h 17 UTC (GitHub peut decaler de quelques minutes)
+  workflow_dispatch: {}  # bouton " Run workflow " dans l'onglet Actions
+  push:
+    branches: [main]
+    paths: [".github/workflows/suivi.yml"]  # premier essai a la mise en ligne
+
+permissions:
+  contents: write  # ecrire les journaux (branche etat) et l'app (branche main) ; rien d'autre
+
+concurrency:
+  group: suivi-fictif
+  cancel-in-progress: false
+
+jobs:
+  suivi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: moteur, path: moteur }
+      - uses: actions/checkout@v4
+        with: { ref: etat, path: etat }
+      - uses: actions/checkout@v4
+        with: { ref: main, path: site }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Installation (versions figees, identiques au PC)
+        run: |
+          pip install -q -r moteur/deploy/cloud/requirements.txt
+          pip install -q --no-deps -e ./moteur
+      - name: Suivi du jour et publication de l'app
+        run: bash moteur/deploy/cloud/suivi.sh

@@ -28,6 +28,10 @@ if (-not (Test-Path (Join-Path $pages ".git"))) {
     Write-Output "Publication non configuree (lancer une fois avec -Repo). Rien n'est publie."
     exit 0
 }
+if (Test-Path (Join-Path $pages ".github\workflows\suivi.yml")) {
+    Write-Output "La publication est faite par le cloud GitHub (deploy\cloud). Rien n'est publie depuis ce PC."
+    exit 0
+}
 & $exe paper export --out $pages
 if ($LASTEXITCODE -ne 0) { Write-Output "Export refuse : rien n'est publie."; exit 1 }
 Set-Location $pages
