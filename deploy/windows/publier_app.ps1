@@ -21,6 +21,7 @@ if ($Repo -ne "") {
     } else {
         git clone $Repo $pages
         if ($LASTEXITCODE -ne 0) { Write-Output "Clonage impossible : le depot existe-t-il ?"; exit 1 }
+        git -C $pages symbolic-ref HEAD refs/heads/main  # GitHub Pages publie la branche main
     }
 }
 if (-not (Test-Path (Join-Path $pages ".git"))) {
