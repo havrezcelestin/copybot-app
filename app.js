@@ -30,6 +30,14 @@ $("ranges").addEventListener("click", (e) => {
   if (DATA) drawChart(DATA.curve);
 });
 $("refresh").addEventListener("click", () => load(true));
+let BOT = "main";
+$("botPick").addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  BOT = b.dataset.b;
+  document.querySelectorAll("#botPick button").forEach((x) => x.classList.toggle("on", x === b));
+  if (DATA) renderCarnet(DATA);
+});
 
 // ------------------------------------------------------------------ chargement
 async function load(manual) {
@@ -101,6 +109,7 @@ function render(d) {
   renderPositions(d);
   renderOrders(d.orders || []);
   renderHealth(d);
+  renderCarnet(d);
 }
 
 const arrow = (x) => (x > 0 ? "▲" : x < 0 ? "▼" : "•");
@@ -218,6 +227,71 @@ function renderHealth(d) {
   $("health").innerHTML = [...rows, ...warn].map(([k, v, c, t]) => `
     <div class="item"><div class="mid"><div class="t">${k}</div><div class="sub">${v}</div></div><div class="${c}">${t}</div></div>`).join("");
   $("strategy").innerHTML = `Le bot achète BTC, ETH et SOL <b>seulement quand le BTC est au-dessus de sa moyenne des 50 derniers jours</b>, sinon il reste en cash. Il mise moins quand le marché est très agité. Il décide une fois par jour.<br><br>Stratégie figée : <code>${esc(d.strategy)}</code>`;
+}
+
+// ------------------------------------------------------------------ carnet de bord et évolution
+const KIND = {
+  grosse_perte: "Grosse perte", frais: "Frais", sortie_marche: "Vente au marché", chute: "Chute",
+  retard_marche: "En retard sur le marché", hausse_ratee: "Hausse ratée", donnees: "Données",
+};
+function renderCarnet(d) {
+  const all = d.carnet || {};
+  const hasChal = !!all.challenger;
+  $("botPick").style.display = hasChal ? "flex" : "none";
+  if (!hasChal) BOT = "main";
+  const c = all[BOT] || { stats: {}, entries: [], incidents: [], weeks: [], cycles: [] };
+  const ev = all.evolution;
+  const crit = (k) => {
+    const m = k.ok == null ? ["wait", "…"] : k.code.startsWith("E") ? (k.ok ? ["ko", "!"] : ["ok", "✓"]) : (k.ok ? ["ok", "✓"] : ["ko", "✗"]);
+    return `<div class="crit"><div class="mk ${m[0]}">${m[1]}</div><div><b>${esc(k.label)}</b><div class="why">${esc(k.detail)}</div></div></div>`;
+  };
+  // Évolution
+  if (ev) {
+    $("evoCount").innerHTML = `${ev.days_to_review} <span style="font-size:15px;color:var(--muted);font-weight:700">jours avant la revue</span>`;
+    $("evoText").innerHTML = `Prochaine revue le <b>${dfmt(ev.next_review)}</b>. ${esc(ev.rule)}`;
+    const du = ev.duel;
+    $("evoDuel").innerHTML = !du ? "" : `<div class="vs" style="margin:12px 0 6px">Duel : <b>${esc(du.status)}</b></div>` +
+      `<div class="day" style="padding-top:8px">Pour devenir le bot principal</div>` + du.criteria.map(crit).join("") +
+      (du.elimination.length ? `<div class="day">Pour être éliminé (✓ = pas déclenché)</div>` + du.elimination.map(crit).join("") : "");
+    $("evoPistes").innerHTML = (ev.pistes || []).length
+      ? `<div class="day" style="padding-top:14px">Pistes proposées (rien n'est appliqué)</div>` +
+        ev.pistes.map((p) => `<div class="piste"><b>${esc(p.label)} (${p.count})</b><br>${esc(p.piste)}</div>`).join("")
+      : `<p class="explain">Pas encore de piste : il faut d'abord des jours de suivi.</p>`;
+  }
+  // Statistiques
+  const s = c.stats || {};
+  const tile = (k, v, sub, cl) => `<div class="stat"><div class="k">${k}</div><div class="v num ${cl || ""}">${v}</div><div class="s flat" style="font-weight:600">${sub || ""}</div></div>`;
+  $("cbClosed").textContent = s.closed != null ? `${s.closed} terminés` : "";
+  $("cbStats").innerHTML = !s.orders
+    ? `<div class="empty" style="grid-column:1/-1"><div class="e">📒</div>Aucun ordre pour l'instant : le carnet se remplit dès le premier jour.</div>`
+    : tile("Gagnants", s.win_rate_pct == null ? "—" : nf(0).format(s.win_rate_pct) + " %", `${s.wins} gagnants · ${s.losses} perdants`) +
+      tile("Gain moyen", pct(s.avg_win_pct), "quand ça gagne", "up") +
+      tile("Perte moyenne", pct(s.avg_loss_pct), "quand ça perd", "down") +
+      tile("Frais payés", money(s.fees) + " $", `${s.orders} ordres`) +
+      tile("Meilleur", pct(s.best_pct), "aller-retour", "up") +
+      tile("Pire", pct(s.worst_pct), "aller-retour", "down");
+  // Problèmes
+  const pb = s.problems || {};
+  $("cbPbCount").textContent = c.incidents.length ? `${pb.alerte || 0} alerte · ${pb.attention || 0} attention · ${pb.info || 0} info` : "";
+  $("cbProblems").innerHTML = c.incidents.length
+    ? c.incidents.slice(0, 10).map((i) => `<div class="item"><div class="mid"><div class="t">${esc(KIND[i.kind] || i.kind)}</div>
+        <div class="why">${esc(i.text)}</div><div class="sub">${dfmt(i.day)}</div></div><span class="lvl ${esc(i.level)}">${esc(i.level)}</span></div>`).join("")
+    : `<div class="empty"><div class="e">✅</div>Aucun problème noté.</div>`;
+  // Semaines
+  $("cbWeeks").innerHTML = (c.weeks || []).length
+    ? c.weeks.slice(0, 6).map((w) => `<div class="item"><div class="mid"><div class="t">Semaine du ${dfmt(w.week, { day: "numeric", month: "short" })}</div>
+        <div class="sub">${w.orders} ordres · ${w.wins} gagnant(s) · ${w.losses} perdant(s) · ${w.problems} problème(s)</div>
+        <div class="why">${esc(w.verdict)}</div></div>
+        <div class="right"><div class="t ${cls(w.return_pct)}">${pct(w.return_pct)}</div><div class="sub">marché ${pct(w.market_pct)}</div></div></div>`).join("")
+    : `<div class="empty"><div class="e">🗓️</div>Le premier bilan arrive après la première semaine.</div>`;
+  // Ordres expliqués
+  $("cbEntries").innerHTML = (c.entries || []).length
+    ? c.entries.slice(0, 15).map((e) => `<div class="item" style="align-items:flex-start"><div class="coin ${coin(e.symbol)}">${coin(e.symbol)}</div>
+        <div class="mid"><div class="t">${e.side === "achat" ? "Achat" : "Vente"}<span class="tag ${esc(e.side)}">${esc(e.side.toUpperCase())}</span></div>
+        <div class="why">${esc(e.reason)}</div>${e.note ? `<div class="why" style="color:var(--warn)">${esc(e.note)}</div>` : ""}
+        <div class="sub">${new Date(e.time).toLocaleString("fr-FR", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" })} UTC · frais ${nf(4).format(e.fee)}</div></div>
+        <div class="right"><div class="t num">${money(e.value)}</div>${e.realized != null ? `<div class="sub ${cls(e.realized)}">${e.realized >= 0 ? "+" : ""}${money(e.realized)}</div>` : ""}</div></div>`).join("")
+    : `<div class="empty"><div class="e">🧾</div>Pas encore d'ordre.</div>`;
 }
 
 // ------------------------------------------------------------------ duel (challenger NON VALIDÉ)

@@ -168,6 +168,19 @@ nav button { flex: 1; background: none; border: 0; color: var(--faint); display:
 nav button svg { width: 22px; height: 22px; }
 nav button.on { color: var(--text); background: rgba(108,140,255,.16); }
 nav button.on svg { color: var(--accent); }
+.lvl { font-size: 10.5px; font-weight: 800; padding: 3px 8px; border-radius: 999px; flex: none; text-transform: uppercase; letter-spacing: .5px; }
+.lvl.info { color: var(--accent); background: rgba(108,140,255,.14); }
+.lvl.attention { color: var(--warn); background: rgba(255,181,71,.13); }
+.lvl.alerte { color: var(--down); background: rgba(255,93,115,.14); }
+.why { color: #a5afc2; font-size: 12.5px; margin-top: 3px; line-height: 1.4; }
+.crit { display: flex; gap: 10px; align-items: flex-start; padding: 9px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
+.crit:first-child { border-top: 0; }
+.crit .mk { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 900; flex: none; }
+.crit .mk.ok { background: rgba(34,227,154,.15); color: var(--up); } .crit .mk.ko { background: rgba(255,93,115,.15); color: var(--down); }
+.crit .mk.wait { background: rgba(255,255,255,.06); color: var(--faint); }
+.countdown { font-size: 34px; font-weight: 850; letter-spacing: -1px; }
+.piste { background: rgba(164,108,255,.08); border: 1px solid rgba(164,108,255,.22); border-radius: 14px; padding: 10px 12px; margin-top: 8px; font-size: 13.5px; }
+.piste b { color: var(--accent2); }
 section[data-tab] { display: none; animation: fade .22s ease; }
 section[data-tab].on { display: block; }
 @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
@@ -254,6 +267,19 @@ section[data-tab].on { display: block; }
   <div class="card"><h2>Achats et ventes fictifs <span class="aside" id="ordCount"></span></h2><div class="list" id="orders"></div></div>
 </section>
 
+<section data-tab="carnet">
+  <div class="page-title">Carnet de bord</div>
+  <div class="ranges" id="botPick" style="margin:0 0 14px"><button data-b="main" class="on">Bot principal</button><button data-b="challenger">Challenger</button></div>
+  <div class="card"><h2>Évolution sous contrôle</h2>
+    <div class="countdown num" id="evoCount"></div><p class="explain" id="evoText" style="margin-top:2px"></p>
+    <div id="evoDuel"></div><div id="evoPistes"></div></div>
+  <div class="card"><h2>Résultats des allers-retours <span class="aside" id="cbClosed"></span></h2><div class="stats" id="cbStats"></div></div>
+  <div class="card"><h2>Problèmes rencontrés <span class="aside" id="cbPbCount"></span></h2><div class="list" id="cbProblems"></div></div>
+  <div class="card"><h2>Bilans de la semaine</h2><div class="list" id="cbWeeks"></div></div>
+  <div class="card"><h2>Chaque ordre et sa raison</h2><div class="list" id="cbEntries"></div></div>
+  <p class="foot">Le carnet note tout, chaque jour. Il ne change jamais le bot tout seul : il propose, tu décides.</p>
+</section>
+
 <section data-tab="health">
   <div class="page-title">Santé</div>
   <div class="card health"><h2>Contrôles</h2><div class="list" id="health"></div></div>
@@ -265,6 +291,7 @@ section[data-tab].on { display: block; }
   <button data-t="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 4 8-8"/><path d="M15 8h5v5"/></svg>Accueil</button>
   <button data-t="positions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 4"/></svg>Positions</button>
   <button data-t="orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h13M7 12h13M7 17h13"/><path d="M3 7h.01M3 12h.01M3 17h.01"/></svg>Ordres</button>
+  <button data-t="carnet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 21.5A2.5 2.5 0 0 1 6.5 19H20v3H6.5"/><path d="M9 7h7M9 11h5"/></svg>Carnet</button>
   <button data-t="health"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21.2l8.8-8.8a5.5 5.5 0 0 0 0-7.8z"/></svg>Santé</button>
 </nav>
 
