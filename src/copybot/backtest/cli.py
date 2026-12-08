@@ -66,7 +66,7 @@ def add_backtest_parser(sub) -> None:
     )
     r.add_argument(
         "--protocol",
-        choices=("v1", "v2", "v3", "v4"),
+        choices=("v1", "v2", "v3", "v4", "v5"),
         default="v1",
         help="v1 : docs/phase3_preregistration.md (défaut) ; v2 et v3 : docs/phase3_preregistration_v2.md, _v3.md",
     )
@@ -74,7 +74,7 @@ def add_backtest_parser(sub) -> None:
         "--stage",
         choices=("explore", "finalize", "holdout"),
         default=None,
-        help="protocoles v3 et v4 : explore (essais inscrits au registre), finalize (critères et gel), holdout (réserve)",
+        help="protocoles v3 à v5 : explore (essais inscrits au registre), finalize (critères et gel), holdout (réserve)",
     )
     r.add_argument("--config", default=None, help="fichier TOML (défaut : config/settings.toml)")
     r.add_argument("--db", default=None, metavar="FICHIER", help="remplace data.db_path")
@@ -567,26 +567,29 @@ def run_research_v3_cli(args: argparse.Namespace) -> int:
 
 
 def run_research_v4_cli(args: argparse.Namespace) -> int:
-    """Protocole v4 (day trading) : refuse si la pré-inscription a changé ; explore, finalize, holdout."""
+    """Protocoles v4 et v5 (day trading) : refuse si la pré-inscription a changé ; explore, finalize, holdout."""
     from datetime import timedelta
 
-    from copybot.backtest import research_v4 as r4
+    from copybot.backtest import research_v4, research_v5
     from copybot.backtest.report import load_candles
     from copybot.config import load_settings
     from copybot.data.store import CandleStore
-    from copybot.doctor import PREREG_V4_SHA256, normalized_sha256
+    from copybot.doctor import PREREG_V4_SHA256, PREREG_V5_SHA256, normalized_sha256
 
+    v = args.protocol
+    r4 = research_v5 if v == "v5" else research_v4
+    expected = PREREG_V5_SHA256 if v == "v5" else PREREG_V4_SHA256
     paths = r4.Paths(Path(args.docs_dir) if args.docs_dir else PROJECT_ROOT / "docs")
-    if not paths.prereg.is_file() or normalized_sha256(paths.prereg) != PREREG_V4_SHA256:
-        return _err(f"pré-inscription v4 absente ou MODIFIÉE ({paths.prereg}) : exécution refusée.")
+    if not paths.prereg.is_file() or normalized_sha256(paths.prereg) != expected:
+        return _err(f"pré-inscription {v} absente ou MODIFIÉE ({paths.prereg}) : exécution refusée.")
     if args.stage is None:
-        return _err("protocole v4 : précisez --stage explore, puis finalize, puis holdout")
+        return _err(f"protocole {v} : précisez --stage explore, puis finalize, puis holdout")
     if args.allow_holdout_rerun or any(
-        v is not None for v in (args.dev_end, args.train_bars, args.test_bars, args.step_bars, args.families)
+        x is not None for x in (args.dev_end, args.train_bars, args.test_bars, args.step_bars, args.families)
     ):
-        return _err("le protocole v4 n'accepte aucune modification (dates, fenêtres, familles, 2e lecture)")
+        return _err(f"le protocole {v} n'accepte aucune modification (dates, fenêtres, familles, 2e lecture)")
     settings = load_settings(args.config)
-    p = r4.ProtocolV4()
+    p = research_v5.ProtocolV5() if v == "v5" else research_v4.ProtocolV4()
     engine = r4.Engine(settings.backtest.quantity_step, settings.backtest.min_notional)
     db = Path(args.db) if args.db else settings.data.db_path
     if not db.is_file():
@@ -599,7 +602,7 @@ def run_research_v4_cli(args: argparse.Namespace) -> int:
             def get(s, tf):
                 return [c for c in load_candles(store, p.exchange, s, tf, end=end) if c.ts + steps[tf] <= end]
 
-            return r4.Market(
+            return research_v4.Market(
                 bars={
                     tf: {s: [c for c in get(s, tf) if c.ts >= p.data_start] for s in p.symbols} for tf in p.timeframes
                 },
@@ -609,7 +612,7 @@ def run_research_v4_cli(args: argparse.Namespace) -> int:
     try:
         if args.stage == "explore":
             recs = r4.explore(load(p.dev_end), p, engine, paths, progress=lambda m: print(f"  … {m}", flush=True))
-            print(f"Registre : {len(recs)} essais v4 inscrits ({paths.registry}).")
+            print(f"Registre : {len(recs)} essais {v} inscrits ({paths.registry}).")
         elif args.stage == "finalize":
             j = r4.judge(load(p.dev_end), p, engine, paths)
             paths.report.write_text(r4.render_markdown(j, p), encoding="utf-8")
@@ -644,7 +647,7 @@ def run_research_v4_cli(args: argparse.Namespace) -> int:
 
 
 def run_research_cli(args: argparse.Namespace) -> int:
-    if getattr(args, "protocol", "v1") == "v4":
+    if getattr(args, "protocol", "v1") in ("v4", "v5"):
         return run_research_v4_cli(args)
     if getattr(args, "protocol", "v1") == "v3":
         return run_research_v3_cli(args)

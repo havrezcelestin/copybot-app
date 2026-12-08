@@ -38,6 +38,7 @@ PREREG_V2_SHA256 = "b1a2a2206ae1671bbf9ae9832fa3b3d7ed66085152ab4059e2689a6a0365
 # Empreinte de docs/phase3_preregistration_v3.md (écrit et figé le 7 décembre 2026), même règle.
 PREREG_V3_SHA256 = "cf02758907eeb5acef56606b30c0004d551aad82f192441bf58ddb92c2029c70"
 PREREG_V4_SHA256 = "9b56bc5f84fbf3284f1fc7f0196378b7676d2bcb4cef32b1ad24164e3b8329fc"
+PREREG_V5_SHA256 = "85b61b9f886da92a2b06793b4e0877902676785c6516eec5d59fbe87d1ed4461"
 
 # Seuils du protocole v1 tels que pré-inscrits (section 4) : comparés à ceux du code.
 PREREG_V1_THRESHOLDS = {
@@ -339,6 +340,43 @@ def check_protocol_v4(docs: Path) -> list[Check]:
     return out
 
 
+def check_protocol_v5(docs: Path) -> list[Check]:
+    """Protocole v5 (ordres limites) : pré-inscription figée, registre intact, gel et réserve entrevue."""
+    from copybot.backtest.research_v5 import Paths
+    from copybot.backtest.trials import RegistryError, TrialRegistry
+
+    paths = Paths(docs)
+    if not paths.prereg.is_file():
+        return [Check("Protocole v5", "pré-inscription", FAIL, f"introuvable : {paths.prereg}")]
+    digest = normalized_sha256(paths.prereg)
+    out = [
+        Check(
+            "Protocole v5",
+            "pré-inscription",
+            OK if digest == PREREG_V5_SHA256 else FAIL,
+            "inchangée (empreinte SHA-256 conforme)"
+            if digest == PREREG_V5_SHA256
+            else f"MODIFIÉE : empreinte {digest[:12]}… ≠ {PREREG_V5_SHA256[:12]}…",
+        )
+    ]
+    try:
+        n = TrialRegistry(paths.registry).count()
+        out.append(Check("Protocole v5", "registre d'essais", OK, f"{n} essais, chaîne d'empreintes intacte"))
+    except RegistryError as exc:
+        out.append(Check("Protocole v5", "registre d'essais", FAIL, f"ALTÉRÉ : {exc}"))
+    out.append(
+        Check(
+            "Protocole v5",
+            "réserve entrevue",
+            OK,
+            f"consultée (voir {paths.holdout_log.name})"
+            if paths.holdout_log.is_file()
+            else ("finalistes gelés, réserve non lue" if paths.finalists.is_file() else "jamais consultée par v5"),
+        )
+    )
+    return out
+
+
 def check_forward(root: Path, now: datetime | None = None) -> list[Check]:
     """Suivi fictif (copybot paper) : journal intact et à jour."""
     from copybot.backtest.trials import RegistryError, TrialRegistry
@@ -484,6 +522,7 @@ def run_doctor(
     checks += check_protocol_v2(docs or PROJECT_ROOT / "docs")
     checks += check_protocol_v3(docs or PROJECT_ROOT / "docs")
     checks += check_protocol_v4(docs or PROJECT_ROOT / "docs")
+    checks += check_protocol_v5(docs or PROJECT_ROOT / "docs")
     checks += check_forward(forward_dir or PROJECT_ROOT / "data" / "forward", now=now)
     return checks
 
