@@ -278,6 +278,15 @@ bougies 1h et 15m (`docs/phase3_preregistration_v4.md`, rapport `docs/results/ph
   panier à volatilité égale, seuil 0,05) ;
 - aucun finaliste : la réserve entrevue n'est pas lue.
 
+**Protocole v5, ordres limites (8 décembre 2026) : aucune stratégie retenue.** Mêmes 45
+configurations, ordres limites prudents et frais 0,075 % (`docs/phase3_preregistration_v5.md`) :
+- les coûts plus bas changent beaucoup : la cassure du jour revendue avant minuit devient positive
+  dans les 12 configurations (médiane +208 % contre +82 % en v4), le retour à la moyenne passe de
+  −58 % à +5 % ;
+- le croisement de moyennes horaires avec filtre BTC remplit F2 à F6 (p = 0,034) mais échoue au
+  Sharpe dégonflé (0,03 pour 0,95 exigé, 186 essais comptés) ;
+- aucun finaliste : la réserve entrevue n'est pas lue.
+
 ### Phase 4 : gestion du risque complète ⏳ *fondations en place (simulation)*
 
 **Avancement (étape A du module d'exécution, simulation uniquement) :** `copybot exec` avec

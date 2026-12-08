@@ -2,6 +2,13 @@
 
 ## Non publié
 
+### Protocole v5 : day trading avec ordres limites
+- Pré-inscription figée avant tout essai (`docs/phase3_preregistration_v5.md`) : ordres limites
+  exécutés seulement si le prix passe strictement au-delà, sinon annulés (entrée) ou vendus au marché
+  (sortie) ; frais 0,075 % (Binance avec BNB). Moteur `backtest/intraday_limit.py`.
+- Verdict : 45 essais, **aucun finaliste** (186 essais comptés). Le meilleur, croisement de moyennes
+  horaires avec filtre BTC, remplit F2 à F6 (p = 0,034) mais échoue au Sharpe dégonflé (0,03).
+
 ### Protocole v4 : day trading et nouvelles idées
 - Pré-inscription figée avant tout essai (`docs/phase3_preregistration_v4.md`) ; annexe A1 : le
   registre v3 compte 58 essais (et non 77), N = 141 conservé, le choix le plus sévère.
