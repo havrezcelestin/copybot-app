@@ -378,7 +378,25 @@ def check_protocol_v5(docs: Path) -> list[Check]:
 
 
 def check_forward(root: Path, now: datetime | None = None) -> list[Check]:
-    """Suivi fictif (copybot paper) : journal intact et à jour."""
+    """Suivi fictif (copybot paper) et challenger horaire : journaux intacts et à jour."""
+    return _check_main_forward(root, now) + _check_challenger(root / "challenger")
+
+
+def _check_challenger(root: Path) -> list[Check]:
+    from copybot.backtest.trials import RegistryError, TrialRegistry
+    from copybot.forward.challenger import Paths
+
+    paths = Paths(root)
+    if not paths.config.is_file():
+        return []
+    try:
+        n = TrialRegistry(paths.journal).count()
+    except RegistryError as exc:
+        return [Check("Suivi fictif", "challenger (non validé)", FAIL, f"journal ALTÉRÉ : {exc}")]
+    return [Check("Suivi fictif", "challenger (non validé)", OK, f"{n} jours inscrits, chaîne intacte")]
+
+
+def _check_main_forward(root: Path, now: datetime | None = None) -> list[Check]:
     from copybot.backtest.trials import RegistryError, TrialRegistry
     from copybot.forward.tracker import Paths, load_config
 

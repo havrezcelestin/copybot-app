@@ -2,6 +2,16 @@
 
 ## Non publié
 
+### Challenger horaire en duel (NON VALIDÉ)
+- `forward/challenger.py` et `copybot paper init --challenger` : le meilleur essai v5 suivi en argent
+  fictif à côté du finaliste v3 (journal à empreintes chaînées, jours vérifiés à chaque mise à jour,
+  chauffe fixe pour un calcul déterministe). `doctor` contrôle aussi ce journal.
+- App : carte duel (deux courbes, qui mène, derniers ordres du challenger).
+- Tâche quotidienne : télécharge aussi les bougies 1h.
+- `scripts/stress_challenger.py` → `docs/results/challenger_stress.md` : années, pire passage,
+  bootstrap, une crypto à la fois, frais, réglages voisins, filtre BTC, exécution plus dure, date de
+  départ. Période de développement seulement ; diagnostic, pas de réglage.
+
 ### Protocole v5 : day trading avec ordres limites
 - Pré-inscription figée avant tout essai (`docs/phase3_preregistration_v5.md`) : ordres limites
   exécutés seulement si le prix passe strictement au-delà, sinon annulés (entrée) ou vendus au marché

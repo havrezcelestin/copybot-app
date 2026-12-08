@@ -15,7 +15,7 @@ $env:PYTHONIOENCODING = "utf-8"
 Set-Location $root
 Write-Log "==== $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') ===="
 # cmd.exe ecrit la sortie telle quelle (UTF-8) dans le journal.
-cmd /c "`"$exe`" data fetch --exchange binance --symbols BTC/USDT,ETH/USDT,SOL/USDT --timeframes 1d >> `"$log`" 2>&1"
+cmd /c "`"$exe`" data fetch --exchange binance --symbols BTC/USDT,ETH/USDT,SOL/USDT --timeframes 1d,1h >> `"$log`" 2>&1"
 $fetch = $LASTEXITCODE
 cmd /c "`"$exe`" paper update >> `"$log`" 2>&1"
 $update = $LASTEXITCODE

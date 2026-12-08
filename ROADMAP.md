@@ -287,6 +287,12 @@ configurations, ordres limites prudents et frais 0,075 % (`docs/phase3_preregist
   Sharpe dégonflé (0,03 pour 0,95 exigé, 186 essais comptés) ;
 - aucun finaliste : la réserve entrevue n'est pas lue.
 
+**Challenger en duel (8 décembre 2026), NON VALIDÉ.** Le meilleur essai v5 (`ema_cross` 24/96, 1h,
+filtre BTC, ordres limites, 0,075 %) est suivi en argent fictif à côté du finaliste v3, figé, à
+partir du 9 décembre 2026 (`copybot paper init --challenger`). Stress-tests sur la période de
+développement seulement (`scripts/stress_challenger.py`, `docs/results/challenger_stress.md`) :
+diagnostic de ses points faibles, jamais utilisé pour le régler.
+
 ### Phase 4 : gestion du risque complète ⏳ *fondations en place (simulation)*
 
 **Avancement (étape A du module d'exécution, simulation uniquement) :** `copybot exec` avec

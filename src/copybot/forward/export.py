@@ -166,3 +166,55 @@ def write_status(status: dict[str, Any], out_dir: Path) -> Path:
     tmp.write_text(json.dumps(status, ensure_ascii=False, indent=1), encoding="utf-8")
     tmp.replace(path)  # écriture atomique : l'app ne lit jamais un fichier à moitié écrit
     return path
+
+
+def challenger_status(snap, daily: dict[str, list[Candle]]) -> dict[str, Any]:
+    """Bloc « challenger » de status.json (essai horaire NON VALIDÉ)."""
+    from copybot.forward import challenger as ch
+
+    s = ch.summary(snap)
+    cap = Decimal(snap.config.capital)
+    out: dict[str, Any] = {
+        "strategy": snap.config.strategy,
+        "note": snap.config.note,
+        "start": snap.config.start,
+        "capital": float(cap),
+        "started": s["started"],
+        "last_bar": snap.last_bar,
+    }
+    if not s["started"]:
+        return {**out, "summary": None, "curve": [], "positions": [], "cash": float(cap), "orders": []}
+    last_day = snap.days[-1]["date"]
+    price = {}
+    for sym in snap.holdings:
+        closes = [c for c in daily.get(sym, []) if c.ts.date().isoformat() <= last_day]
+        price[sym] = closes[-1].close if closes else None
+    return {
+        **out,
+        "summary": {
+            "days": s["days"],
+            "value": _f(s["value"]),
+            "return_pct": _f(s["return_pct"]),
+            "max_drawdown_pct": _f(s["max_drawdown_pct"]),
+            "orders": s["orders"],
+            "fees": _f(s["fees"]),
+        },
+        "curve": [{"date": d["date"], "value": _f(Decimal(d["value"]))} for d in snap.days],
+        "positions": [
+            {"symbol": sym, "qty": _f(q, Q8), "value": _f(q * price[sym]) if price[sym] else None}
+            for sym, q in sorted(snap.holdings.items())
+        ],
+        "cash": _f(snap.cash),
+        "orders": [
+            {
+                "date": o["time"].isoformat(timespec="minutes"),
+                "symbol": o["symbol"],
+                "side": SIDES[o["side"]],
+                "qty": _f(o["qty"], Q8),
+                "price": _f(o["price"]),
+                "value": _f(o["qty"] * o["price"]),
+                "fee": _f(o["fee"], Q8),
+            }
+            for o in reversed(snap.orders[-50:])
+        ],
+    }

@@ -72,12 +72,13 @@ besoin de rester allumé : la tâche rattrape les jours manqués au démarrage s
 
 ```powershell
 .\.venv\Scripts\copybot.exe paper init                 # une seule fois : 100 USDT fictifs, début demain
+.\.venv\Scripts\copybot.exe paper init --challenger    # facultatif : challenger horaire NON VALIDÉ, en parallèle
 .\deploy\windows\installer_tache.ps1                    # tâche planifiée chaque jour à 03:00
 .\.venv\Scripts\copybot.exe paper status               # où en sont les 100 USDT fictifs
 ```
 
 - Journal d'exécution : `data\forward\taches.log` ; rapport : `data\forward\rapport.md`.
-apport.md`.
+- La tâche télécharge les bougies 1d et 1h (le challenger en a besoin), met à jour les deux suivis, puis publie l'app.
 - `copybot doctor` signale un journal altéré ou une tâche arrêtée (aucun jour inscrit depuis 4 jours).
 - Pour arrêter : `.\deploy\windows\desinstaller_tache.ps1` (le journal est conservé).
 - Coût : 0 €. Aucune clé, aucun compte de plateforme, aucun crédit Claude.

@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
+from copybot.forward import challenger as ch
 from copybot.forward import tracker as tr
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
@@ -29,6 +30,11 @@ def add_paper_parser(sub) -> None:
     i = psub.add_parser("init", parents=[common], help="démarre un suivi (début : demain, jamais écrasé)")
     i.add_argument("--capital", default="100", help="capital fictif en USDT (défaut : 100)")
     i.add_argument("--strategy", default=tr.DEFAULT_STRATEGY, help=f"stratégie figée (défaut : {tr.DEFAULT_STRATEGY})")
+    i.add_argument(
+        "--challenger",
+        action="store_true",
+        help=f"démarre le challenger horaire NON VALIDÉ ({ch.DEFAULT_CHALLENGER}) dans DOSSIER/challenger",
+    )
     for name, text in (
         ("update", "rejoue les nouveaux jours et les inscrit au journal"),
         ("status", "affiche l'état"),
@@ -53,6 +59,42 @@ def _load(args, cfg: tr.ForwardConfig):
         raise tr.ForwardError(f"base introuvable {db} : lancez « copybot data fetch »")
     with CandleStore(db, read_only=True) as store:
         return {s: load_candles(store, cfg.exchange, s, "1d") for s in cfg.symbols}
+
+
+def _load_hourly(args, cfg: ch.ChallengerConfig):
+    from copybot.backtest.report import load_candles
+    from copybot.config import load_settings
+    from copybot.data.store import CandleStore
+
+    settings = load_settings(args.config)
+    db = Path(args.db) if args.db else settings.data.db_path
+    with CandleStore(db, read_only=True) as store:
+        hourly = {s: load_candles(store, cfg.exchange, s, "1h", start=cfg.history_dt) for s in cfg.symbols}
+        daily = {s: load_candles(store, cfg.exchange, s, "1d") for s in cfg.symbols}
+    return hourly, daily
+
+
+def _challenger(args, paths: tr.Paths, now: datetime, *, write: bool):
+    cpaths = ch.Paths(paths.root / "challenger")
+    cfg = ch.load_config(cpaths)
+    if cfg is None:
+        return None
+    hourly, daily = _load_hourly(args, cfg)
+    if write:
+        snap, added = ch.update(cpaths, hourly, daily, now=now)
+        print(f"Challenger (NON VALIDÉ) : {added} nouveau(x) jour(s) inscrit(s).")
+    else:
+        snap = ch.compute(cfg, hourly, daily)
+    s = ch.summary(snap)
+    q = Decimal("0.01")
+    if s["started"]:
+        print(
+            f"Challenger {cfg.strategy} : {s['value'].quantize(q)} USDT ({s['return_pct'].quantize(q)} %), "
+            f"pire chute {s['max_drawdown_pct'].quantize(q)} %, {s['orders']} ordres fictifs"
+        )
+    else:
+        print(f"Challenger {cfg.strategy} : pas encore commencé (début {cfg.start}).")
+    return snap
 
 
 def _print(snap: tr.Snapshot) -> None:
@@ -81,6 +123,11 @@ def run_paper(args: argparse.Namespace) -> int:
                 capital = Decimal(args.capital)
             except InvalidOperation:
                 return _err(f"capital invalide : {args.capital!r}")
+            if args.challenger:
+                c = ch.init(ch.Paths(paths.root / "challenger"), now=now, capital=capital)
+                print(f"Challenger FICTIF NON VALIDÉ créé : {c.strategy}, {c.capital} USDT, début le {c.start}.")
+                print("Il faut aussi les bougies d'une heure : copybot data fetch --timeframes 1d,1h")
+                return 0
             cfg = tr.init(paths, now=now, strategy=args.strategy, capital=capital)
             print(f"Suivi FICTIF créé dans {paths.root} : {cfg.strategy}, {cfg.capital} USDT, début le {cfg.start}.")
             print("Chaque jour : copybot data fetch, puis copybot paper update (ou la tâche planifiée).")
@@ -94,6 +141,11 @@ def run_paper(args: argparse.Namespace) -> int:
 
             out = Path(args.out) if args.out else DEFAULT_APP_OUT
             status = build_status(paths, candles, now=now)
+            csnap = _challenger(args, paths, now, write=False)
+            if csnap is not None:
+                from copybot.forward.export import challenger_status
+
+                status["challenger"] = challenger_status(csnap, candles)
             shutil.copytree(APP_DIR, out, dirs_exist_ok=True)  # interface d'abord, données ensuite
             write_status(status, out)
             print(f"App prête dans {out} (status.json du {status['generated_utc']}).")
@@ -104,6 +156,7 @@ def run_paper(args: argparse.Namespace) -> int:
         else:
             snap = tr.compute(cfg, candles, now=now)
         _print(snap)
+        _challenger(args, paths, now, write=args.paper_command == "update")
         return 0
     except tr.ForwardError as exc:
         return _err(str(exc))

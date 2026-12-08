@@ -95,6 +95,7 @@ function render(d) {
       : `Le bot fait <b class="down">${nf(2).format(-diff)} points de moins</b> que si tu avais acheté et attendu.`;
 
   renderSignal(d.signal);
+  renderDuel(d);
   $("statsCard").style.display = s ? "block" : "none";
   if (s) { drawChart(d.curve); renderStats(d); }
   renderPositions(d);
@@ -217,6 +218,51 @@ function renderHealth(d) {
   $("health").innerHTML = [...rows, ...warn].map(([k, v, c, t]) => `
     <div class="item"><div class="mid"><div class="t">${k}</div><div class="sub">${v}</div></div><div class="${c}">${t}</div></div>`).join("");
   $("strategy").innerHTML = `Le bot achète BTC, ETH et SOL <b>seulement quand le BTC est au-dessus de sa moyenne des 50 derniers jours</b>, sinon il reste en cash. Il mise moins quand le marché est très agité. Il décide une fois par jour.<br><br>Stratégie figée : <code>${esc(d.strategy)}</code>`;
+}
+
+// ------------------------------------------------------------------ duel (challenger NON VALIDÉ)
+function renderDuel(d) {
+  const c = d.challenger;
+  $("duelCard").style.display = c ? "block" : "none";
+  if (!c) return;
+  const s = d.summary, cs = c.summary;
+  const tile = (k, dot, v, r, dd) => `<div class="stat"><div class="k"><i class="dot" style="background:${dot}"></i>${k}</div>
+    <div class="v num">${v}</div><div class="s">${r}</div>${dd ? `<div class="s flat" style="font-weight:600">${dd}</div>` : ""}</div>`;
+  $("duelStats").innerHTML =
+    tile("Bot principal", "var(--up)", money(s ? s.value : d.capital), s ? `<span class="${cls(s.return_pct)}">${pct(s.return_pct)}</span>` : `<span class="flat">en attente</span>`,
+      s ? `pire chute −${nf(1).format(s.max_drawdown_pct)} %` : "") +
+    tile("Challenger horaire", "var(--accent2)", money(cs ? cs.value : c.capital), cs ? `<span class="${cls(cs.return_pct)}">${pct(cs.return_pct)}</span>` : `<span class="flat">en attente</span>`,
+      cs ? `pire chute −${nf(1).format(cs.max_drawdown_pct)} % · ${cs.orders} ordres` : "");
+  $("duelText").innerHTML = !cs
+    ? `Le challenger démarre le ${dfmt(c.start, { day: "numeric", month: "long" })}. Il regarde les prix <b>toutes les heures</b> et achète quand la tendance courte passe au-dessus de la longue, si le BTC est en forme. Meilleur essai des tests, mais <b>pas prouvé</b> : c'est l'avenir qui jugera.`
+    : (cs.value >= (s ? s.value : d.capital)
+      ? `Pour l'instant, <b>le challenger mène</b>. Quelques semaines ne prouvent rien : il faut au moins 6 mois.`
+      : `Pour l'instant, <b>le bot principal mène</b>. Quelques semaines ne prouvent rien : il faut au moins 6 mois.`);
+  const svg = $("duelChart");
+  const a = new Map([[d.start, d.capital], ...(d.curve || []).map((x) => [x.date, x.value])]);
+  const b = new Map([[c.start, c.capital], ...(c.curve || []).map((x) => [x.date, x.value])]);
+  const dates = [...new Set([...a.keys(), ...b.keys()])].sort();
+  if (dates.length < 2) { svg.style.display = "none"; $("duelLegend").innerHTML = ""; }
+  else {
+    svg.style.display = "block";
+    const W = svg.clientWidth || 320, Hh = 120, P = 8;
+    svg.setAttribute("viewBox", `0 0 ${W} ${Hh}`);
+    const fill = (m) => { let last = null; return dates.map((t) => (m.has(t) ? (last = m.get(t)) : last)); };
+    const va = fill(a), vb = fill(b);
+    const all = [...va, ...vb].filter((x) => x != null);
+    let lo = Math.min(...all), hi = Math.max(...all);
+    if (hi - lo < 1e-9) { lo -= 1; hi += 1; }
+    const x = (i) => P + (i / (dates.length - 1)) * (W - 2 * P), y = (v) => Hh - P - ((v - lo) / (hi - lo)) * (Hh - 2 * P);
+    const path = (vs) => vs.map((v, i) => (v == null ? "" : `${i && vs[i - 1] != null ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`)).join("");
+    svg.innerHTML = `<line x1="${P}" x2="${W - P}" y1="${y(d.capital)}" y2="${y(d.capital)}" stroke="rgba(255,255,255,.12)" stroke-dasharray="3 5"/>
+      <path d="${path(va)}" fill="none" stroke="var(--up)" stroke-width="2.2"/><path d="${path(vb)}" fill="none" stroke="var(--accent2)" stroke-width="2.2"/>`;
+    $("duelLegend").innerHTML = `<span><i class="dot" style="background:var(--up)"></i>Bot principal</span><span><i class="dot" style="background:var(--accent2)"></i>Challenger</span>`;
+  }
+  const ords = (c.orders || []).slice(0, 4);
+  $("duelOrders").innerHTML = ords.map((o) => `<div class="item"><div class="coin ${coin(o.symbol)}">${coin(o.symbol)}</div>
+    <div class="mid"><div class="t">${coin(o.symbol)}<span class="tag ${o.side}">${o.side.toUpperCase()}</span></div>
+    <div class="sub">${new Date(o.date + "Z").toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC" })} UTC · ${money(o.price)}&nbsp;$</div></div>
+    <div class="right"><div class="t num">${money(o.value)}</div></div></div>`).join("");
 }
 
 // ------------------------------------------------------------------ bilans
