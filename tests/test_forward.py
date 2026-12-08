@@ -279,3 +279,16 @@ def test_app_files_are_self_contained():
         text = (app / name).read_text(encoding="utf-8")
         assert not re.search(r"https?://", text.replace("http://www.w3.org/2000/svg", "")), name  # aucun CDN
         assert "api_key" not in text and 'localStorage.setItem("key' not in text
+
+
+def test_app_security_and_accessibility_basics():
+    html = (ROOT / "app" / "index.html").read_text(encoding="utf-8")
+    js = (ROOT / "app" / "app.js").read_text(encoding="utf-8")
+    csp = re.search(r'http-equiv="Content-Security-Policy" content="([^"]+)"', html)
+    assert csp and "script-src 'self'" in csp.group(1) and "connect-src 'self'" in csp.group(1)
+    assert "<script>" not in html and "onclick=" not in html  # aucun script en ligne (bloqué par la CSP)
+    assert 'aria-live="polite"' in html and 'aria-label="Sections"' in html and "prefers-reduced-motion" in html
+    assert ":focus-visible" in html
+    for ident in re.findall(r'\$\("([A-Za-z]+)"\)', js):  # chaque élément utilisé par l'app existe
+        assert f'id="{ident}"' in html, ident
+    assert "eval(" not in js and "new Function" not in js

@@ -29,6 +29,20 @@
         "outputs/app"
       ],
       "port": 8765
+    },
+    {
+      "name": "app-demo",
+      "runtimeExecutable": ".venv\\Scripts\\python.exe",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8766",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "outputs/app-demo"
+      ],
+      "port": 8766
     }
   ]
 }

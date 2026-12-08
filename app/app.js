@@ -4,7 +4,12 @@
 const $ = (id) => document.getElementById(id);
 const nf = (d = 2) => new Intl.NumberFormat("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
 const money = (x) => (x == null ? "—" : nf(2).format(x));
-const pct = (x) => (x == null ? "—" : (x > 0 ? "+" : "") + nf(2).format(x) + " %");
+const pct = (x) => (x == null ? "—" : Math.abs(x) < 0.005 ? "0,00 %" : (x > 0 ? "+" : "−") + nf(2).format(Math.abs(x)) + " %");
+const neg1 = (v) => (v == null ? "—" : v < 0.05 ? "0 %" : "−" + nf(1).format(v) + " %"); // pire chute
+const ago = (date) => {
+  const h = (Date.now() - date.getTime()) / 3600000;
+  return h < 1 ? "à l'instant" : h < 48 ? `il y a ${Math.round(h)} h` : `il y a ${Math.round(h / 24)} jours`;
+};
 const cls = (x) => (x > 0 ? "up" : x < 0 ? "down" : "flat");
 const dfmt = (iso, opts = { day: "numeric", month: "short", year: "numeric" }) =>
   new Date(iso + (iso.length === 10 ? "T00:00:00Z" : "")).toLocaleDateString("fr-FR", { timeZone: "UTC", ...opts });
@@ -18,7 +23,10 @@ let RANGE = 0;
 $("nav").addEventListener("click", (e) => {
   const b = e.target.closest("button");
   if (!b) return;
-  document.querySelectorAll("nav button").forEach((x) => x.classList.toggle("on", x === b));
+  document.querySelectorAll("nav button").forEach((x) => {
+    x.classList.toggle("on", x === b);
+    if (x === b) x.setAttribute("aria-current", "page"); else x.removeAttribute("aria-current");
+  });
   document.querySelectorAll("section[data-tab]").forEach((s) => s.classList.toggle("on", s.dataset.tab === b.dataset.t));
   window.scrollTo({ top: 0 });
 });
@@ -30,11 +38,22 @@ $("ranges").addEventListener("click", (e) => {
   if (DATA) drawChart(DATA.curve);
 });
 $("refresh").addEventListener("click", () => load(true));
-let BOT = "main";
+let BOT = "main", ORD_BOT = "main";
+const SHOW = { pb: 10, en: 15, ord: 60 };
+$("ordPick").addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  ORD_BOT = b.dataset.b; SHOW.ord = 60;
+  document.querySelectorAll("#ordPick button").forEach((x) => x.classList.toggle("on", x === b));
+  if (DATA) renderOrders(DATA);
+});
+$("ordMore").addEventListener("click", () => { SHOW.ord += 60; renderOrders(DATA); });
+$("pbMore").addEventListener("click", () => { SHOW.pb += 10; renderCarnet(DATA); });
+$("enMore").addEventListener("click", () => { SHOW.en += 15; renderCarnet(DATA); });
 $("botPick").addEventListener("click", (e) => {
   const b = e.target.closest("button");
   if (!b) return;
-  BOT = b.dataset.b;
+  BOT = b.dataset.b; SHOW.pb = 10; SHOW.en = 15;
   document.querySelectorAll("#botPick button").forEach((x) => x.classList.toggle("on", x === b));
   if (DATA) renderCarnet(DATA);
 });
@@ -76,12 +95,15 @@ function render(d) {
   const value = s ? s.value : d.capital;
   countUp($("balance"), value, esc(d.currency));
   const h = new Date().getHours();
-  $("hello").textContent = (h < 6 ? "Bonne nuit" : h < 18 ? "Bonjour" : "Bonsoir") + " · argent fictif";
+  const gen = new Date(d.generated_utc), late = Date.now() - gen.getTime() > 36 * 3600000;
+  $("hello").textContent = (late ? "⚠ En retard · " : "Mis à jour ") + ago(gen);
+  $("hello").title = h < 6 ? "Bonne nuit" : h < 18 ? "Bonjour" : "Bonsoir";
+  $("hello").classList.toggle("late", late);
   if (s) {
     const gain = s.value - d.capital;
     $("delta").innerHTML = `<span class="pill ${cls(s.return_pct)}">${arrow(s.return_pct)} ${pct(s.return_pct)}</span>
       <span class="${cls(gain)}">${gain >= 0 ? "+" : "−"}${money(Math.abs(gain))} USDT</span>
-      <span class="since">depuis le ${dfmt(d.start, { day: "numeric", month: "short" })}</span>`;
+      <span class="since">depuis le ${dfmt(d.start, { day: "numeric", month: "short" })}</span>${dayChange(d)}`;
   } else {
     $("delta").innerHTML = `<span class="pill flat">+0,00 %</span><span class="since">aucun risque pris pour l'instant</span>`;
   }
@@ -93,8 +115,8 @@ function render(d) {
   $("cBotD").innerHTML = s ? `<span class="${cls(s.return_pct)}">${pct(s.return_pct)}</span>` : `<span class="flat">en attente</span>`;
   $("cBh").textContent = s ? money(s.basket_value) : money(d.capital);
   $("cBhD").innerHTML = s ? `<span class="${cls(s.basket_return_pct)}">${pct(s.basket_return_pct)}</span>` : `<span class="flat">en attente</span>`;
-  $("ddBot").innerHTML = s ? `<span class="down">−${nf(1).format(s.max_drawdown_pct)} %</span>` : "—";
-  $("ddBh").innerHTML = s ? `<span class="down">−${nf(1).format(s.basket_max_drawdown_pct)} %</span>` : "—";
+  $("ddBot").innerHTML = s ? `<span class="down">${neg1(s.max_drawdown_pct)}</span>` : "—";
+  $("ddBh").innerHTML = s ? `<span class="down">${neg1(s.basket_max_drawdown_pct)}</span>` : "—";
   const diff = s ? s.return_pct - s.basket_return_pct : null;
   $("vsText").innerHTML = !s
     ? "Le bot sera comparé à quelqu'un qui aurait simplement acheté BTC, ETH et SOL puis attendu."
@@ -107,9 +129,17 @@ function render(d) {
   $("statsCard").style.display = s ? "block" : "none";
   if (s) { drawChart(d.curve); renderStats(d); }
   renderPositions(d);
-  renderOrders(d.orders || []);
+  renderOrders(d);
   renderHealth(d);
   renderCarnet(d);
+}
+
+function dayChange(d) {
+  const c = d.curve || [];
+  if (c.length < 2) return "";
+  const r = (c[c.length - 1].value / c[c.length - 2].value - 1) * 100;
+  if (Math.abs(r) < 0.005) return "";
+  return `<span class="since">dernier jour <b class="${cls(r)}">${pct(r)}</b></span>`;
 }
 
 const arrow = (x) => (x > 0 ? "▲" : x < 0 ? "▼" : "•");
@@ -181,6 +211,19 @@ function renderPositions(d) {
         <div class="bar" style="margin-top:7px"><i style="width:${Math.min(100, cashW)}%;background:var(--basket)"></i></div></div>
       <div class="right"><div class="t num">${money(d.cash)}</div><div class="sub num">${nf(1).format(cashW)} %</div></div></div>`);
   $("positions").innerHTML = items.join("");
+  const c = d.challenger, cs = c && c.summary;
+  $("chalPosCard").style.display = cs ? "block" : "none";
+  if (cs) {
+    $("chalPosTotal").textContent = `${money(cs.value)} USDT`;
+    const rows = (c.positions || []).map((p) => [coin(p.symbol), p.value]);
+    rows.push(["Cash", c.cash]);
+    $("chalPositions").innerHTML = rows.map(([k, v]) => {
+      const w = cs.value ? (v / cs.value) * 100 : 0;
+      return `<div class="item"><div class="coin ${k === "Cash" ? "USDT" : k}">${k === "Cash" ? "$" : k}</div>
+        <div class="mid"><div class="t">${k}</div><div class="bar" style="margin-top:7px"><i style="width:${Math.min(100, w)}%;background:${COLORS[k] || "var(--basket)"}"></i></div></div>
+        <div class="right"><div class="t num">${money(v)}</div><div class="sub num">${nf(1).format(w)} %</div></div></div>`;
+    }).join("");
+  }
 
   const sig = d.signal || {};
   const vols = sig.vol30_pct || {};
@@ -196,19 +239,30 @@ function renderPositions(d) {
     : "";
 }
 
-function renderOrders(orders) {
-  $("ordCount").textContent = orders.length ? `${orders.length} au total` : "";
+function renderOrders(d) {
+  const hasChal = !!(d.challenger && (d.challenger.orders || []).length);
+  $("ordPick").style.display = hasChal ? "flex" : "none";
+  if (!hasChal) ORD_BOT = "main";
+  const chal = ORD_BOT === "challenger";
+  const all = chal ? d.challenger.orders || [] : d.orders || [];
+  const total = chal ? (d.challenger.summary || {}).orders || all.length : all.length;
+  const orders = all.slice(0, SHOW.ord);
+  $("ordCount").textContent = !all.length ? "" : chal ? `${total} au total · heures UTC` : `${total} au total`;
+  if (chal && total > all.length) $("ordCount").textContent = `${all.length} derniers sur ${total} · heures UTC`;
+  $("ordMore").style.display = all.length > orders.length ? "block" : "none";
   let last = "";
   $("orders").innerHTML = orders.length
     ? orders.map((o) => {
-      const head = o.date !== last ? `<div class="day">${dfmt(o.date, { weekday: "short", day: "numeric", month: "long", year: "numeric" })}</div>` : "";
-      last = o.date;
+      const day = o.date.slice(0, 10);
+      const head = day !== last ? `<div class="day">${dfmt(day, { weekday: "short", day: "numeric", month: "long", year: "numeric" })}</div>` : "";
+      last = day;
+      const hour = o.date.length > 10 ? `${o.date.slice(11, 13)}h${o.date.slice(14, 16)} · ` : "";
       return `${head}<div class="item"><div class="coin ${coin(o.symbol)}">${coin(o.symbol)}</div>
-        <div class="mid"><div class="t">${coin(o.symbol)}<span class="tag ${o.side}">${o.side.toUpperCase()}</span></div>
-          <div class="sub num">${nf(6).format(o.qty)} à ${money(o.price)}&nbsp;$</div></div>
-        <div class="right"><div class="t num ${o.side === "achat" ? "" : ""}">${o.side === "achat" ? "−" : "+"}${money(o.value)}</div><div class="sub num">frais ${nf(4).format(o.fee)}</div></div></div>`;
+        <div class="mid"><div class="t">${coin(o.symbol)}<span class="tag ${esc(o.side)}">${esc(o.side.toUpperCase())}</span></div>
+          <div class="sub num">${hour}${nf(6).format(o.qty)} à ${money(o.price)}&nbsp;$</div></div>
+        <div class="right"><div class="t num">${o.side === "achat" ? "−" : "+"}${money(o.value)}</div><div class="sub num">frais ${nf(4).format(o.fee)}</div></div></div>`;
     }).join("")
-    : `<div class="empty"><div class="e">🕊️</div>Aucun ordre fictif pour l'instant.<br>Le bot n'achète que quand le BTC repasse au-dessus de sa moyenne.</div>`;
+    : `<div class="empty"><div class="e">🕊️</div>Aucun ordre fictif pour l'instant.<br>${chal ? "Le challenger achète quand la tendance horaire repart à la hausse." : "Le bot n'achète que quand le BTC repasse au-dessus de sa moyenne."}</div>`;
 }
 
 function renderHealth(d) {
@@ -274,9 +328,10 @@ function renderCarnet(d) {
   const pb = s.problems || {};
   $("cbPbCount").textContent = c.incidents.length ? `${pb.alerte || 0} alerte · ${pb.attention || 0} attention · ${pb.info || 0} info` : "";
   $("cbProblems").innerHTML = c.incidents.length
-    ? c.incidents.slice(0, 10).map((i) => `<div class="item"><div class="mid"><div class="t">${esc(KIND[i.kind] || i.kind)}</div>
+    ? c.incidents.slice(0, SHOW.pb).map((i) => `<div class="item"><div class="mid"><div class="t">${esc(KIND[i.kind] || i.kind)}</div>
         <div class="why">${esc(i.text)}</div><div class="sub">${dfmt(i.day)}</div></div><span class="lvl ${esc(i.level)}">${esc(i.level)}</span></div>`).join("")
     : `<div class="empty"><div class="e">✅</div>Aucun problème noté.</div>`;
+  $("pbMore").style.display = c.incidents.length > SHOW.pb ? "block" : "none";
   // Semaines
   $("cbWeeks").innerHTML = (c.weeks || []).length
     ? c.weeks.slice(0, 6).map((w) => `<div class="item"><div class="mid"><div class="t">Semaine du ${dfmt(w.week, { day: "numeric", month: "short" })}</div>
@@ -286,12 +341,13 @@ function renderCarnet(d) {
     : `<div class="empty"><div class="e">🗓️</div>Le premier bilan arrive après la première semaine.</div>`;
   // Ordres expliqués
   $("cbEntries").innerHTML = (c.entries || []).length
-    ? c.entries.slice(0, 15).map((e) => `<div class="item" style="align-items:flex-start"><div class="coin ${coin(e.symbol)}">${coin(e.symbol)}</div>
+    ? c.entries.slice(0, SHOW.en).map((e) => `<div class="item" style="align-items:flex-start"><div class="coin ${coin(e.symbol)}">${coin(e.symbol)}</div>
         <div class="mid"><div class="t">${e.side === "achat" ? "Achat" : "Vente"}<span class="tag ${esc(e.side)}">${esc(e.side.toUpperCase())}</span></div>
         <div class="why">${esc(e.reason)}</div>${e.note ? `<div class="why" style="color:var(--warn)">${esc(e.note)}</div>` : ""}
         <div class="sub">${new Date(e.time).toLocaleString("fr-FR", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" })} UTC · frais ${nf(4).format(e.fee)}</div></div>
         <div class="right"><div class="t num">${money(e.value)}</div>${e.realized != null ? `<div class="sub ${cls(e.realized)}">${e.realized >= 0 ? "+" : ""}${money(e.realized)}</div>` : ""}</div></div>`).join("")
     : `<div class="empty"><div class="e">🧾</div>Pas encore d'ordre.</div>`;
+  $("enMore").style.display = (c.entries || []).length > SHOW.en ? "block" : "none";
 }
 
 // ------------------------------------------------------------------ duel (challenger NON VALIDÉ)
@@ -304,9 +360,9 @@ function renderDuel(d) {
     <div class="v num">${v}</div><div class="s">${r}</div>${dd ? `<div class="s flat" style="font-weight:600">${dd}</div>` : ""}</div>`;
   $("duelStats").innerHTML =
     tile("Bot principal", "var(--up)", money(s ? s.value : d.capital), s ? `<span class="${cls(s.return_pct)}">${pct(s.return_pct)}</span>` : `<span class="flat">en attente</span>`,
-      s ? `pire chute −${nf(1).format(s.max_drawdown_pct)} %` : "") +
+      s ? `pire chute ${neg1(s.max_drawdown_pct)}` : "") +
     tile("Challenger horaire", "var(--accent2)", money(cs ? cs.value : c.capital), cs ? `<span class="${cls(cs.return_pct)}">${pct(cs.return_pct)}</span>` : `<span class="flat">en attente</span>`,
-      cs ? `pire chute −${nf(1).format(cs.max_drawdown_pct)} % · ${cs.orders} ordres` : "");
+      cs ? `pire chute ${neg1(cs.max_drawdown_pct)} · ${cs.orders} ordres` : "");
   $("duelText").innerHTML = !cs
     ? `Le challenger démarre le ${dfmt(c.start, { day: "numeric", month: "long" })}. Il regarde les prix <b>toutes les heures</b> et achète quand la tendance courte passe au-dessus de la longue, si le BTC est en forme. Meilleur essai des tests, mais <b>pas prouvé</b> : c'est l'avenir qui jugera.`
     : (cs.value >= (s ? s.value : d.capital)
@@ -335,7 +391,7 @@ function renderDuel(d) {
   const ords = (c.orders || []).slice(0, 4);
   $("duelOrders").innerHTML = ords.map((o) => `<div class="item"><div class="coin ${coin(o.symbol)}">${coin(o.symbol)}</div>
     <div class="mid"><div class="t">${coin(o.symbol)}<span class="tag ${o.side}">${o.side.toUpperCase()}</span></div>
-    <div class="sub">${new Date(o.date + "Z").toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC" })} UTC · ${money(o.price)}&nbsp;$</div></div>
+    <div class="sub">${new Date(o.date).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC" })} UTC · ${money(o.price)}&nbsp;$</div></div>
     <div class="right"><div class="t num">${money(o.value)}</div></div></div>`).join("");
 }
 
@@ -371,7 +427,7 @@ function renderStats(d) {
     tile("Pire jour", worst && worst.r < 0 ? `<span class="down">${pct(worst.r)}</span>` : "—", worst && worst.r < 0 ? `<span class="flat">${dfmt(worst.date, short)}</span>` : ""),
     tile("Jours gagnants", moved.length ? `${pos}<small style="font-size:13px;color:var(--muted)"> / ${moved.length}</small>` : "—",
       `<span class="flat">${days.length - moved.length ? `${days.length - moved.length} j en cash` : `sur ${days.length} jours`}</span>`),
-    tile("Pire chute", `<span class="down">−${nf(1).format(maxDD(pts.map((x) => x.value)))} %</span>`, `<span class="flat">marché −${nf(1).format(maxDD(pts.map((x) => x.basket)))} %</span>`),
+    tile("Pire chute", `<span class="down">${neg1(maxDD(pts.map((x) => x.value)))}</span>`, `<span class="flat">marché ${neg1(maxDD(pts.map((x) => x.basket)))}</span>`),
   ].join("");
   renderMonths(all);
 }
@@ -417,7 +473,11 @@ function drawChart(curve) {
   const pts = RANGE ? pts0.slice(-RANGE - 1) : pts0;
   const W = svg.clientWidth || 340, H = 180, P = 10;
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-  if (pts.length < 2) { svg.innerHTML = ""; return; }
+  if (pts.length < 2) { svg.innerHTML = ""; $("chartDates").innerHTML = ""; return; }
+  const sh = { day: "numeric", month: "short" };
+  $("chartDates").innerHTML = `<span>${dfmt(pts[0].date, sh)}</span><span>${dfmt(pts[pts.length - 1].date, sh)}</span>`;
+  const rb = (pts[pts.length - 1].value / pts[0].value - 1) * 100, rm = (pts[pts.length - 1].basket / pts[0].basket - 1) * 100;
+  svg.setAttribute("aria-label", `Du ${dfmt(pts[0].date)} au ${dfmt(pts[pts.length - 1].date)} : bot ${pct(rb)}, marché ${pct(rm)}`);
   const vals = pts.flatMap((p) => [p.value, p.basket]);
   let lo = Math.min(...vals), hi = Math.max(...vals);
   if (hi - lo < 1e-9) { lo -= 1; hi += 1; }

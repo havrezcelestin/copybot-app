@@ -40,7 +40,11 @@ def test_update_matches_engine_and_catches_up(paths):
     bars, daily = market(days=100)
     cut = {s: [c for c in cs if c.ts < T0 + 80 * DAY] for s, cs in bars.items()}
     snap, added = ch.update(paths, cut, daily, now=T0 + 80 * DAY)
-    assert added == 20 and snap.days[0]["date"] == cfg.start and snap.days[-1]["date"] == (T0 + 79 * DAY).date().isoformat()
+    assert (
+        added == 20
+        and snap.days[0]["date"] == cfg.start
+        and snap.days[-1]["date"] == (T0 + 79 * DAY).date().isoformat()
+    )
     direct = run_intraday_limit(
         {s: [c for c in cs if c.ts >= cfg.history_dt] for s, cs in cut.items()},
         {s: [c for c in cs if c.ts + DAY <= T0 + 80 * DAY] for s, cs in daily.items()},
