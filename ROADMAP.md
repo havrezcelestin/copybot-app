@@ -291,6 +291,8 @@ Conception : `docs/EXECUTION_DESIGN_draft.md`. Les étapes B (démo) et C (réel
 ### Suivi sur l'avenir avec de l'argent fictif ✅ *en place depuis le 8 décembre 2026*
 - `copybot paper` suit le finaliste v3 figé, `vol_target(base=btc_filter(n=50), target=0.3)`, avec
   100 USDT fictifs à partir du **9 décembre 2026**, sur les vrais prix de clôture de Binance.
+- App iPhone (`copybot paper export`, `app/`, GitHub Pages) : solde, courbe, positions, ordres et
+  santé du suivi fictif, mise à jour par la tâche quotidienne.
 - Gratuit : tâche planifiée Windows (`deploy/windows/`), rattrapage des jours manqués, journal à
   empreintes chaînées jamais réécrit, contrôle dans `doctor`.
 - Ce suivi ne valide rien à lui seul : il faudra un protocole écrit à l'avance avant d'en tirer une

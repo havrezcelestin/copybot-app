@@ -76,10 +76,33 @@ besoin de rester allumé : la tâche rattrape les jours manqués au démarrage s
 .\.venv\Scripts\copybot.exe paper status               # où en sont les 100 USDT fictifs
 ```
 
-- Journal d'exécution : `dataorward	aches.log` ; rapport : `dataorwardapport.md`.
+- Journal d'exécution : `data\forward\taches.log` ; rapport : `data\forward\rapport.md`.
+apport.md`.
 - `copybot doctor` signale un journal altéré ou une tâche arrêtée (aucun jour inscrit depuis 4 jours).
 - Pour arrêter : `.\deploy\windows\desinstaller_tache.ps1` (le journal est conservé).
 - Coût : 0 €. Aucune clé, aucun compte de plateforme, aucun crédit Claude.
+
+## App iPhone (GitHub Pages, gratuit)
+
+L'app affiche le solde fictif, la courbe contre « acheter et garder », les positions, les ordres
+fictifs et la santé du suivi. Elle est générée par `copybot paper export` (interface `app/` +
+`status.json`) et publiée sur GitHub Pages par la tâche quotidienne.
+
+1. Sur github.com, créez un dépôt **public vide** (par exemple `copybot-app`), puis
+   *Settings → Pages → Deploy from a branch → main / (root)*.
+2. Une seule fois, sur le PC (Windows ouvre le navigateur pour vous connecter à GitHub) :
+
+   ```powershell
+   .\deploy\windows\publier_app.ps1 -Repo https://github.com/VOTRE-PSEUDO/copybot-app.git
+   ```
+
+3. Sur l'iPhone, dans Safari : `https://VOTRE-PSEUDO.github.io/copybot-app/` → bouton Partager →
+   « Sur l'écran d'accueil ».
+
+Ensuite la tâche quotidienne republie l'app toute seule. Ce qui est public : uniquement des chiffres
+fictifs et le nom de la stratégie (aucune clé, aucun mot de passe, aucune donnée personnelle).
+L'export refuse de publier si ses chiffres diffèrent du journal. Pour voir l'app sur le PC :
+`copybot paper export` puis ouvrir `outputs\app`.
 
 ## Notes
 

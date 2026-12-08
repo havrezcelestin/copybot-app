@@ -11,6 +11,7 @@ poids maximal 50 % par paire si au moins 2 paires sont utilisables (100 % sinon)
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime
 from decimal import ROUND_CEILING, ROUND_FLOOR, Decimal
@@ -250,8 +251,12 @@ def run_allocation(
     quantity_step: Decimal = Decimal("0.000001"),
     min_notional: Decimal = Decimal(5),
     threshold: Decimal = V3_THRESHOLD,
+    on_order: Callable[[dict], None] | None = None,
 ) -> AllocationResult:
-    """Allocation sur [start, end[ ; l'historique avant ``start`` sert aux décisions, rien après ``end``."""
+    """Allocation sur [start, end[ ; l'historique avant ``start`` sert aux décisions, rien après ``end``.
+
+    ``on_order`` (facultatif) reçoit chaque ordre exécuté ; il ne change aucun calcul.
+    """
     data = {s: [c for c in cs if c.ts < end] for s, cs in candles.items()}
     series = {s: Series(cs) for s, cs in data.items()}
     pos = {s: {c.ts: i for i, c in enumerate(cs)} for s, cs in data.items()}
@@ -312,6 +317,8 @@ def run_allocation(
                 fees += f
                 qty[s] -= sell
                 orders += 1
+                if on_order:
+                    on_order({"time": t, "symbol": s, "side": "sell", "qty": sell, "price": price, "fee": f})
             for s in sorted(plan):  # achats
                 price = (today[s].open * (1 + slip)).quantize(Q8, rounding=ROUND_CEILING)
                 buy = floor_qty((plan[s] * equity - qty[s] * today[s].open) / price)
@@ -330,6 +337,8 @@ def run_allocation(
                 fees += f
                 qty[s] += buy
                 orders += 1
+                if on_order:
+                    on_order({"time": t, "symbol": s, "side": "buy", "qty": buy, "price": price, "fee": f})
         # 2. Valorisation à la clôture.
         for s in today:
             last_index[s] = pos[s][t]

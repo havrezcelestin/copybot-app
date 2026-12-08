@@ -175,7 +175,7 @@ def test_cli_paper(tmp_path, capsys):
 
 def test_windows_scripts_are_ascii_and_safe():
     folder = ROOT / "deploy" / "windows"
-    for name in ("suivi_quotidien.ps1", "installer_tache.ps1", "desinstaller_tache.ps1"):
+    for name in ("suivi_quotidien.ps1", "installer_tache.ps1", "desinstaller_tache.ps1", "publier_app.ps1"):
         text = (folder / name).read_text(encoding="utf-8")
         assert text.isascii(), f"{name} : PowerShell 5.1 lit mal les accents sans BOM"
     daily = (folder / "suivi_quotidien.ps1").read_text(encoding="utf-8")
@@ -196,3 +196,86 @@ def test_doctor_forward_check(paths):
         paths.journal.read_text(encoding="utf-8").replace('"value":"', '"value":"9'), encoding="utf-8"
     )
     assert check_forward(paths.root, now=T0 + 321 * DAY)[0].status == FAIL
+
+
+# ---------------------------------------------------------------------- app téléphone (status.json)
+
+
+def test_on_order_callback_changes_nothing():
+    kw = dict(
+        start=T0 + 250 * DAY,
+        end=T0 + 330 * DAY,
+        initial_capital=D(100),
+        fee_pct=D("0.1"),
+        slippage_bps=D(5),
+        quantity_step=D("0.000001"),
+        min_notional=D(5),
+    )
+    strat = tr.strategy_from_key(tr.DEFAULT_STRATEGY)
+    seen = []
+    a = run_allocation(data(330), strat, **kw)
+    b = run_allocation(data(330), strat, on_order=seen.append, **kw)
+    assert a.values == b.values and a.holdings == b.holdings and a.cash == b.cash and a.fees == b.fees
+    assert len(seen) == a.orders > 0
+    assert sum((o["fee"] for o in seen), D(0)) == a.fees
+    assert {o["side"] for o in seen} <= {"buy", "sell"} and all(o["qty"] > 0 for o in seen)
+
+
+def test_export_status_before_start(paths):
+    from copybot.forward.export import build_status
+
+    tr.init(paths, now=NOW)
+    st = build_status(paths, data(301), now=NOW)
+    assert st["fictitious"] is True and st["started"] is False and st["summary"] is None
+    assert st["curve"] == [] and st["orders"] == [] and st["cash"] == 100.0
+    assert st["signal"]["text"] and "btc" in st["signal"]
+
+
+def test_export_status_matches_journal(paths, tmp_path):
+    from copybot.forward.export import build_status, write_status
+
+    tr.init(paths, now=NOW)
+    snap, _ = tr.update(paths, data(340), now=T0 + 340 * DAY)
+    st = build_status(paths, data(340), now=T0 + 340 * DAY)
+    s = tr.summary(snap)
+    assert st["started"] and st["summary"]["days"] == s["days"] == len(st["curve"])
+    assert st["curve"][-1]["value"] == float(D(snap.days[-1]["value"]).quantize(D("0.01")))
+    assert st["health"]["journal"] == {"ok": True, "days": s["days"], "detail": "chaîne d'empreintes intacte"}
+    total = sum(p["value"] for p in st["positions"]) + st["cash"]
+    assert abs(total - st["summary"]["value"]) < 0.05  # arrondis au centime seulement
+    assert len(st["orders"]) == snap.orders
+    assert [o["date"] for o in st["orders"]] == sorted((o["date"] for o in st["orders"]), reverse=True)
+    assert all(o["side"] in ("achat", "vente") for o in st["orders"])
+    text = json.dumps(st, ensure_ascii=False)
+    assert "api_key" not in text and "secret" not in text
+    out = write_status(st, tmp_path / "app")
+    assert json.loads(out.read_text(encoding="utf-8")) == st and not out.with_suffix(".tmp").exists()
+
+
+def test_export_refuses_when_journal_disagrees(paths, monkeypatch):
+    from copybot.forward import export
+
+    tr.init(paths, now=NOW)
+    tr.update(paths, data(320), now=T0 + 320 * DAY)
+    real = export.run_allocation
+
+    def off_by_one_cent(*a, **k):
+        res = real(*a, **k)
+        res.values[-1] += D("0.01")
+        return res
+
+    monkeypatch.setattr(export, "run_allocation", off_by_one_cent)
+    with pytest.raises(tr.ForwardError, match="rien n'est publié"):
+        export.build_status(paths, data(320), now=T0 + 320 * DAY)
+
+
+def test_app_files_are_self_contained():
+    app = ROOT / "app"
+    for name in ("index.html", "app.js", "sw.js", "manifest.webmanifest", "icons/apple-touch-icon.png"):
+        assert (app / name).is_file(), name
+    manifest = json.loads((app / "manifest.webmanifest").read_text(encoding="utf-8"))
+    assert manifest["display"] == "standalone" and manifest["start_url"] == "./"
+    for name in ("index.html", "app.js", "sw.js"):
+        text = (app / name).read_text(encoding="utf-8")
+        assert not re.search(r"https?://", text.replace("http://www.w3.org/2000/svg", "")), name  # aucun CDN
+        assert "api_key" not in text and 'localStorage.setItem("key' not in text

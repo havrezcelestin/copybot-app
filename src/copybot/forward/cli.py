@@ -12,6 +12,8 @@ from copybot.forward import tracker as tr
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_DIR = PROJECT_ROOT / "data" / "forward"
+APP_DIR = PROJECT_ROOT / "app"  # interface de l'app téléphone (fichiers statiques)
+DEFAULT_APP_OUT = PROJECT_ROOT / "outputs" / "app"
 
 
 def _err(msg: str) -> int:
@@ -27,10 +29,16 @@ def add_paper_parser(sub) -> None:
     i = psub.add_parser("init", parents=[common], help="démarre un suivi (début : demain, jamais écrasé)")
     i.add_argument("--capital", default="100", help="capital fictif en USDT (défaut : 100)")
     i.add_argument("--strategy", default=tr.DEFAULT_STRATEGY, help=f"stratégie figée (défaut : {tr.DEFAULT_STRATEGY})")
-    for name, text in (("update", "rejoue les nouveaux jours et les inscrit au journal"), ("status", "affiche l'état")):
+    for name, text in (
+        ("update", "rejoue les nouveaux jours et les inscrit au journal"),
+        ("status", "affiche l'état"),
+        ("export", "prépare l'app téléphone (status.json + interface) dans un dossier"),
+    ):
         q = psub.add_parser(name, parents=[common], help=text)
         q.add_argument("--config", default=None, help="fichier TOML (défaut : config/settings.toml)")
         q.add_argument("--db", default=None, metavar="FICHIER", help="remplace data.db_path")
+        if name == "export":
+            q.add_argument("--out", default=None, metavar="DOSSIER", help="dossier de sortie (défaut : outputs/app)")
     p.set_defaults(func=run_paper)
 
 
@@ -79,6 +87,17 @@ def run_paper(args: argparse.Namespace) -> int:
             return 0
         cfg = tr.load_config(paths)
         candles = _load(args, cfg)
+        if args.paper_command == "export":
+            import shutil
+
+            from copybot.forward.export import build_status, write_status
+
+            out = Path(args.out) if args.out else DEFAULT_APP_OUT
+            status = build_status(paths, candles, now=now)
+            shutil.copytree(APP_DIR, out, dirs_exist_ok=True)  # interface d'abord, données ensuite
+            write_status(status, out)
+            print(f"App prête dans {out} (status.json du {status['generated_utc']}).")
+            return 0
         if args.paper_command == "update":
             snap, added = tr.update(paths, candles, now=now)
             print(f"{added} nouveau(x) jour(s) inscrit(s) au journal. Rapport : {paths.report}")

@@ -2,6 +2,16 @@
 
 ## Non publié
 
+### App iPhone du suivi fictif
+- `copybot paper export` (`forward/export.py`) écrit `status.json` : solde, courbe contre « acheter et
+  garder », positions, signal du jour expliqué, ordres fictifs, santé du journal. Garde-fou : rien
+  n'est écrit si la valeur finale diffère du journal.
+- `app/` : app web installable sur iPhone (thème sombre, hors ligne, aucun CDN, aucune clé).
+- `deploy/windows/publier_app.ps1` : publication sur GitHub Pages, appelée par la tâche quotidienne.
+- `run_allocation` accepte `on_order` (rappel par ordre, résultats identiques, testé). Conséquence :
+  l'empreinte du code figée avec le finaliste v3 ne correspond plus (réserve finale déjà lue, aucun
+  effet sur le verdict) ; le suivi fictif a été réinitialisé avant son premier jour (début le 9 décembre 2026).
+
 ### Protocole v2 (en cours)
 - Pré-inscription validée et figée le 7 décembre 2026 (`docs/phase3_preregistration_v2.md`), avec
   l'annexe A1 sur les règles du moteur de portefeuille. Son empreinte est contrôlée par `doctor`.

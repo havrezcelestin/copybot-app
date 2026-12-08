@@ -1,6 +1,7 @@
 # Suivi quotidien avec de l'argent FICTIF (aucun ordre reel, aucune cle).
 # 1. telecharge les nouvelles bougies journalieres de Binance (API publique, gratuite)
 # 2. rejoue la strategie figee et inscrit les nouveaux jours au journal
+# 3. met a jour l'app telephone sur GitHub Pages (si publier_app.ps1 a ete configure)
 # Les jours ou le PC etait eteint sont rattrapes automatiquement.
 # Journal d'execution : data\forward\taches.log (UTF-8).
 $root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
@@ -18,6 +19,12 @@ cmd /c "`"$exe`" data fetch --exchange binance --symbols BTC/USDT,ETH/USDT,SOL/U
 $fetch = $LASTEXITCODE
 cmd /c "`"$exe`" paper update >> `"$log`" 2>&1"
 $update = $LASTEXITCODE
-Write-Log "fetch=$fetch update=$update"
-if ($fetch -ne 0 -or $update -ne 0) { exit 1 }
+$publish = 0
+if ($update -eq 0) {
+    $script = Join-Path $PSScriptRoot "publier_app.ps1"
+    cmd /c "powershell -NoProfile -ExecutionPolicy Bypass -File `"$script`" >> `"$log`" 2>&1"
+    $publish = $LASTEXITCODE
+}
+Write-Log "fetch=$fetch update=$update publish=$publish"
+if ($fetch -ne 0 -or $update -ne 0 -or $publish -ne 0) { exit 1 }
 exit 0

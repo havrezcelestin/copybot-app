@@ -11,3 +11,4 @@ data/forward/
 data/parquet/
 .env
 .ruff_cache/
+data/app-pages/
