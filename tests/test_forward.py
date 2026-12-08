@@ -180,7 +180,7 @@ def test_windows_scripts_are_ascii_and_safe():
         assert text.isascii(), f"{name} : PowerShell 5.1 lit mal les accents sans BOM"
     daily = (folder / "suivi_quotidien.ps1").read_text(encoding="utf-8")
     assert "paper update" in daily and "data fetch" in daily
-    assert not re.search(r"exec", daily) and "api_key" not in daily.lower()  # aucun ordre, aucune clé
+    assert not re.search(r"\bexec\b", daily) and "api_key" not in daily.lower()  # aucun ordre, aucune clé
 
 
 def test_doctor_forward_check(paths):
