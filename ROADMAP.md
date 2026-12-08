@@ -269,6 +269,15 @@ indépendamment (buy & hold et croisement de moyennes).
 
 **Condition :** au moins une stratégie remplit **tous** ces critères. **Sinon : arrêt ou changement d'approche, sans argent engagé.**
 
+**Protocole v4, day trading (8 décembre 2026) : aucune stratégie retenue.** 45 configurations en
+bougies 1h et 15m (`docs/phase3_preregistration_v4.md`, rapport `docs/results/phase3_v4_report.md`) :
+- le vrai day trading (plages horaires, retour à la moyenne, cassure du jour revendue avant minuit)
+  perd presque tout à cause des frais (souvent −70 % à −99 % sur 2019-2025) ;
+- le croisement de moyennes horaires avec filtre BTC fait +1 900 % à +2 600 % sur le passé, mais
+  échoue au contrôle du hasard (Sharpe dégonflé 0,01 avec 141 essais comptés ; p = 0,065 contre le
+  panier à volatilité égale, seuil 0,05) ;
+- aucun finaliste : la réserve entrevue n'est pas lue.
+
 ### Phase 4 : gestion du risque complète ⏳ *fondations en place (simulation)*
 
 **Avancement (étape A du module d'exécution, simulation uniquement) :** `copybot exec` avec

@@ -2,6 +2,16 @@
 
 ## Non publié
 
+### Protocole v4 : day trading et nouvelles idées
+- Pré-inscription figée avant tout essai (`docs/phase3_preregistration_v4.md`) ; annexe A1 : le
+  registre v3 compte 58 essais (et non 77), N = 141 conservé, le choix le plus sévère.
+- Historique Binance 1h et 15m depuis 2019 ; moteur intraday (`backtest/intraday.py`, comptabilité en
+  `Decimal`, exécution à l'ouverture suivante) ; `copybot research --protocol v4` ; contrôle `doctor`.
+- Verdict : 45 essais, **aucun finaliste**. Le day trading au comptant est détruit par les frais ;
+  le croisement de moyennes horaires avec filtre BTC brille sur le passé mais échoue au contrôle du
+  hasard (DSR 0,01, p = 0,065). Réserve entrevue non lue.
+- App : bilans semaine / mois / début, records, barres mensuelles bot contre marché.
+
 ### App iPhone du suivi fictif
 - `copybot paper export` (`forward/export.py`) écrit `status.json` : solde, courbe contre « acheter et
   garder », positions, signal du jour expliqué, ordres fictifs, santé du journal. Garde-fou : rien
