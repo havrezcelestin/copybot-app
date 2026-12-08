@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-12-08T16:16:52+00:00",
+ "generated_utc": "2026-12-08T17:56:18+00:00",
  "fictitious": true,
  "strategy": "vol_target(base=btc_filter(n=50), target=0.3)",
  "start": "2026-12-09",
@@ -50,9 +50,9 @@
   "capital": 100.0,
   "started": false,
   "last_bar": {
-   "BTC/USDT": "2026-12-08T15:00+00:00",
-   "ETH/USDT": "2026-12-08T15:00+00:00",
-   "SOL/USDT": "2026-12-08T15:00+00:00"
+   "BTC/USDT": "2026-12-08T16:00+00:00",
+   "ETH/USDT": "2026-12-08T16:00+00:00",
+   "SOL/USDT": "2026-12-08T16:00+00:00"
   },
   "summary": null,
   "curve": [],
@@ -130,5 +130,10 @@
    "pistes": [],
    "rule": "Le système propose, tu décides : rien n'est changé automatiquement."
   }
+ },
+ "notifications": {
+  "enabled": false,
+  "sent": 0,
+  "history": []
  }
 }

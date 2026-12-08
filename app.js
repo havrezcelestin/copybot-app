@@ -132,7 +132,103 @@ function render(d) {
   renderOrders(d);
   renderHealth(d);
   renderCarnet(d);
+  renderSince(d);
+  renderSim(d);
+  renderNotif(d);
 }
+
+// ------------------------------------------------------------------ depuis ta dernière visite
+// Ce téléphone garde un petit résumé de ce que tu as vu (rien ne sort du téléphone).
+const SEEN_KEY = "copybot-seen";
+function snapshot(d) {
+  const c = d.carnet || {};
+  const pb = (b) => ((c[b] || {}).incidents || []).filter((i) => i.level !== "info").length;
+  return {
+    at: d.generated_utc, value: d.summary ? d.summary.value : d.capital,
+    orders: ((d.summary || {}).orders || 0) + (((d.challenger || {}).summary || {}).orders || 0),
+    problems: pb("main") + pb("challenger"),
+  };
+}
+function renderSince(d) {
+  let seen = null;
+  try { seen = JSON.parse(localStorage.getItem(SEEN_KEY) || "null"); } catch (e) { seen = null; }
+  const now = snapshot(d);
+  if (!seen || seen.at === now.at || typeof seen.value !== "number") { $("sinceCard").style.display = "none"; return; }
+  const dv = now.value - seen.value, chips = [];
+  chips.push(`<span class="chip"><span class="${cls(dv)}">${dv >= 0 ? "+" : "−"}${money(Math.abs(dv))} USDT</span> pour le bot</span>`);
+  const no = Math.max(0, now.orders - seen.orders), np = Math.max(0, now.problems - seen.problems);
+  chips.push(`<span class="chip">${no ? no + " nouvel(s) ordre(s)" : "aucun nouvel ordre"}</span>`);
+  if (np) chips.push(`<span class="chip"><span class="down">${np} problème(s) noté(s)</span></span>`);
+  $("sinceWhen").textContent = ago(new Date(seen.at));
+  $("sinceRow").innerHTML = chips.join("");
+  $("sinceCard").style.display = "block";
+}
+const markSeen = () => { if (DATA) localStorage.setItem(SEEN_KEY, JSON.stringify(snapshot(DATA))); };
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") markSeen(); });
+window.addEventListener("pagehide", markSeen);
+
+// ------------------------------------------------------------------ simulateur « et si j'avais mis… »
+function renderSim(d) {
+  const s = d.summary;
+  $("simCard").style.display = s ? "block" : "none";
+  if (!s) return;
+  const raw = +localStorage.getItem("copybot-sim") || 100;
+  if (document.activeElement !== $("simIn")) $("simIn").value = raw;
+  const x = Math.min(1e6, Math.max(1, +$("simIn").value || 100));
+  const bot = x * (1 + s.return_pct / 100), bh = x * (1 + s.basket_return_pct / 100);
+  $("simOut").innerHTML = `
+    <div class="stat"><div class="k">Avec le bot</div><div class="v num">${money(bot)} €</div><div class="s num"><span class="${cls(bot - x)}">${bot >= x ? "+" : "−"}${money(Math.abs(bot - x))} €</span></div></div>
+    <div class="stat"><div class="k">Acheter et garder</div><div class="v num">${money(bh)} €</div><div class="s num"><span class="${cls(bh - x)}">${bh >= x ? "+" : "−"}${money(Math.abs(bh - x))} €</span></div></div>`;
+  $("simText").textContent = `Depuis le ${dfmt(d.start)}, frais compris. C'est un calcul sur de l'argent fictif (l'USDT suit le dollar, pas l'euro) : ce n'est ni une promesse ni un conseil.`;
+}
+$("simIn").addEventListener("input", () => {
+  const v = +$("simIn").value;
+  if (v >= 1 && v <= 1e6) localStorage.setItem("copybot-sim", String(v));
+  if (DATA) renderSim(DATA);
+});
+$("shareBtn").addEventListener("click", async () => {
+  if (!DATA || !DATA.summary) return;
+  const s = DATA.summary;
+  const text = `copybot (argent FICTIF) : ${pct(s.return_pct)} depuis le ${dfmt(DATA.start)}, contre ${pct(s.basket_return_pct)} pour acheter et garder. Pire chute ${neg1(s.max_drawdown_pct)}.`;
+  try {
+    if (navigator.share) await navigator.share({ title: "copybot", text, url: location.href.split("?")[0] });
+    else { await navigator.clipboard.writeText(text); $("shareBtn").textContent = "Copié ✓"; setTimeout(() => ($("shareBtn").textContent = "Partager le résumé"), 1800); }
+  } catch (e) { /* partage annulé */ }
+});
+
+// ------------------------------------------------------------------ notifications et lexique
+function nextUpdate() {
+  // le suivi tourne chaque jour vers 3 h 17 UTC (GitHub peut décaler de quelques minutes)
+  const n = new Date(), t = new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate(), 3, 17));
+  if (t <= n) t.setUTCDate(t.getUTCDate() + 1);
+  return t;
+}
+function renderNotif(d) {
+  const n = d.notifications;
+  const on = !!(n && n.enabled);
+  $("notifState").textContent = on ? "activées" : "désactivées";
+  if (!on) {
+    $("notif").innerHTML = `<div class="notif-off">Reçois un message quand le bot achète ou vend, en cas de gros problème, pour le bilan de la semaine et les revues. Gratuit, sans compte :
+      <ol><li>Installe l'application <b>ntfy</b> sur ton téléphone.</li><li>Abonne-toi à un nom de sujet long et secret (ex. 20 lettres et chiffres au hasard).</li>
+      <li>Sur GitHub, dans le dépôt de l'app : Settings → Secrets and variables → Actions → New repository secret, nom <code>NTFY_TOPIC</code>, valeur = ton sujet.</li></ol></div>`;
+    return;
+  }
+  const hist = n.history || [];
+  $("notif").innerHTML = `<div class="list">${hist.length ? hist.map((m) => `<div class="item"><div class="mid"><div class="t">${esc(m.title)}</div>
+      <div class="why">${esc(m.body)}</div><div class="sub">${esc(new Date(m.time).toLocaleString("fr-FR", { dateStyle: "medium", timeStyle: "short" }))}</div></div></div>`).join("")
+    : `<div class="item"><div class="mid"><div class="sub">Rien d'important pour l'instant : tu seras prévenu.</div></div></div>`}</div>`;
+}
+const LEXIQUE = [
+  ["Argent fictif", "Le bot fait semblant d'acheter et de vendre avec 100 USDT imaginaires. Aucun vrai argent, aucun vrai ordre."],
+  ["USDT", "Une crypto qui suit le dollar américain : 1 USDT ≈ 1 $. Sert d'unité pour compter."],
+  ["Acheter et garder", "Ce qu'aurait donné le simple achat de BTC, ETH et SOL au début, sans rien toucher ensuite. C'est l'adversaire à battre."],
+  ["Pire chute", "La plus grosse baisse depuis un sommet. −20 % veut dire que la valeur est tombée à 80 % de son meilleur niveau."],
+  ["Moyenne des 50 jours", "Le prix moyen du BTC sur les 50 derniers jours. Au-dessus : le marché monte plutôt, le bot investit. En dessous : il reste en cash."],
+  ["Aller-retour", "Un achat puis la vente correspondante. Gagnant ou perdant, il est noté dans le carnet."],
+  ["Challenger", "Un second bot, NON validé, qui décide toutes les heures. Il est mis en duel avec le principal pour voir lequel tient le mieux."],
+  ["Journal infalsifiable", "Chaque jour est enregistré avec une empreinte qui dépend des jours d'avant : on ne peut pas réécrire le passé sans que ça se voie."],
+];
+$("lexique").innerHTML = LEXIQUE.map(([k, v]) => `<details class="lex"><summary>${esc(k)}</summary><p>${esc(v)}</p></details>`).join("");
 
 function dayChange(d) {
   const c = d.curve || [];
@@ -275,6 +371,7 @@ function renderHealth(d) {
     ["Journal infalsifiable", `${h.journal ? h.journal.days : 0} jour(s) · ${h.journal ? esc(h.journal.detail) : ""}`,
       h.journal && h.journal.ok ? "ok" : "ko", h.journal && h.journal.ok ? "Intact" : "Altéré"],
     ...Object.entries(h.last_candles || {}).map(([sym, day]) => [`Prix ${coin(sym)}`, `dernière clôture ${dfmt(day)}`, "ok", "OK"]),
+    ["Prochaine mise à jour", `vers ${nextUpdate().toLocaleString("fr-FR", { weekday: "long", hour: "numeric", minute: "2-digit" })} (automatique)`, "ok", "Prévue"],
     ["Argent réel", "aucun ordre réel possible, aucune clé", "ok", "Aucun"],
   ];
   const warn = (h.warnings || []).map((w) => [`Attention`, esc(w), "wa", "!"]);
