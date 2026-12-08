@@ -1,0 +1,19 @@
+{
+  "strategy": "ema_cross(fast=24, slow=96, tf=1h, regime=oui)",
+  "start": "2026-12-09",
+  "history_from": "2026-11-09",
+  "capital": "100",
+  "fee_pct": "0.075",
+  "slippage_bps": "5",
+  "quantity_step": "0.000001",
+  "min_notional": "5",
+  "exchange": "binance",
+  "symbols": [
+    "BTC/USDT",
+    "ETH/USDT",
+    "SOL/USDT"
+  ],
+  "code_sha256": "addd5099c9cae9e7c1916943f3483c0636463f9f8480389521243213569e07ec",
+  "created_utc": "2026-12-08T15:06:26+00:00",
+  "note": "ESSAI NON VALIDÉ : meilleur essai du protocole v5, rejeté au Sharpe dégonflé."
+}

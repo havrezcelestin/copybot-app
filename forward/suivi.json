@@ -1,0 +1,17 @@
+{
+  "strategy": "vol_target(base=btc_filter(n=50), target=0.3)",
+  "start": "2026-12-09",
+  "capital": "100",
+  "fee_pct": "0.1",
+  "slippage_bps": "5",
+  "quantity_step": "0.000001",
+  "min_notional": "5",
+  "exchange": "binance",
+  "symbols": [
+    "BTC/USDT",
+    "ETH/USDT",
+    "SOL/USDT"
+  ],
+  "code_sha256": "9bc155bedc7d42568ab92c358195d2c3c9311915b73de134bf3d8c5ea0c273a6",
+  "created_utc": "2026-12-08T12:12:32+00:00"
+}
