@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-12-08T13:06:55+00:00",
+ "generated_utc": "2026-12-08T13:33:59+00:00",
  "fictitious": true,
  "strategy": "vol_target(base=btc_filter(n=50), target=0.3)",
  "start": "2026-12-09",

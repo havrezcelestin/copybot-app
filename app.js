@@ -95,7 +95,8 @@ function render(d) {
       : `Le bot fait <b class="down">${nf(2).format(-diff)} points de moins</b> que si tu avais acheté et attendu.`;
 
   renderSignal(d.signal);
-  if (s) drawChart(d.curve);
+  $("statsCard").style.display = s ? "block" : "none";
+  if (s) { drawChart(d.curve); renderStats(d); }
   renderPositions(d);
   renderOrders(d.orders || []);
   renderHealth(d);
@@ -216,6 +217,77 @@ function renderHealth(d) {
   $("health").innerHTML = [...rows, ...warn].map(([k, v, c, t]) => `
     <div class="item"><div class="mid"><div class="t">${k}</div><div class="sub">${v}</div></div><div class="${c}">${t}</div></div>`).join("");
   $("strategy").innerHTML = `Le bot achète BTC, ETH et SOL <b>seulement quand le BTC est au-dessus de sa moyenne des 50 derniers jours</b>, sinon il reste en cash. Il mise moins quand le marché est très agité. Il décide une fois par jour.<br><br>Stratégie figée : <code>${esc(d.strategy)}</code>`;
+}
+
+// ------------------------------------------------------------------ bilans
+let PERIOD = 7;
+$("periods").addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  PERIOD = +b.dataset.p;
+  document.querySelectorAll("#periods button").forEach((x) => x.classList.toggle("on", x === b));
+  if (DATA && DATA.summary) renderStats(DATA);
+});
+
+function renderStats(d) {
+  const all = [{ date: d.start, value: d.capital, basket: d.capital }, ...d.curve];
+  const pts = PERIOD ? all.slice(-PERIOD - 1) : all;
+  const first = pts[0], last = pts[pts.length - 1];
+  const r = (a, b) => (b / a - 1) * 100;
+  const bot = r(first.value, last.value), mkt = r(first.basket, last.basket);
+  const days = [];
+  for (let i = 1; i < pts.length; i++) days.push({ date: pts[i].date, r: r(pts[i - 1].value, pts[i].value) });
+  const moved = days.filter((x) => Math.abs(x.r) > 1e-9);
+  const best = days.reduce((a, x) => (!a || x.r > a.r ? x : a), null);
+  const worst = days.reduce((a, x) => (!a || x.r < a.r ? x : a), null);
+  const pos = moved.filter((x) => x.r > 0).length;
+  const short = { day: "numeric", month: "short" };
+  $("statsRange").textContent = `${dfmt(first.date, short)} → ${dfmt(last.date, short)}`;
+  const tile = (k, v, s) => `<div class="stat"><div class="k">${k}</div><div class="v num">${v}</div>${s ? `<div class="s">${s}</div>` : ""}</div>`;
+  $("statsGrid").innerHTML = [
+    tile("Le bot", `<span class="${cls(bot)}">${pct(bot)}</span>`, `<span class="${cls(last.value - first.value)}">${last.value - first.value >= 0 ? "+" : "−"}${money(Math.abs(last.value - first.value))} USDT</span>`),
+    tile("Le marché", `<span class="${cls(mkt)}">${pct(mkt)}</span>`, `<span class="${bot >= mkt ? "up" : "down"}">${bot >= mkt ? "bot devant" : "bot derrière"}</span>`),
+    tile("Meilleur jour", best && best.r > 0 ? `<span class="up">${pct(best.r)}</span>` : "—", best && best.r > 0 ? `<span class="flat">${dfmt(best.date, short)}</span>` : ""),
+    tile("Pire jour", worst && worst.r < 0 ? `<span class="down">${pct(worst.r)}</span>` : "—", worst && worst.r < 0 ? `<span class="flat">${dfmt(worst.date, short)}</span>` : ""),
+    tile("Jours gagnants", moved.length ? `${pos}<small style="font-size:13px;color:var(--muted)"> / ${moved.length}</small>` : "—",
+      `<span class="flat">${days.length - moved.length ? `${days.length - moved.length} j en cash` : `sur ${days.length} jours`}</span>`),
+    tile("Pire chute", `<span class="down">−${nf(1).format(maxDD(pts.map((x) => x.value)))} %</span>`, `<span class="flat">marché −${nf(1).format(maxDD(pts.map((x) => x.basket)))} %</span>`),
+  ].join("");
+  renderMonths(all);
+}
+
+function maxDD(vals) {
+  let peak = -Infinity, dd = 0;
+  for (const v of vals) { peak = Math.max(peak, v); dd = Math.max(dd, (1 - v / peak) * 100); }
+  return dd;
+}
+
+function renderMonths(all) {
+  const by = new Map();
+  for (const p of all) {
+    const k = p.date.slice(0, 7);
+    if (!by.has(k)) by.set(k, { first: p, last: p });
+    by.get(k).last = p;
+  }
+  const keys = [...by.keys()];
+  const rows = keys.map((k, i) => {
+    const start = i ? by.get(keys[i - 1]).last : by.get(k).first;
+    const end = by.get(k).last;
+    return { k, bot: (end.value / start.value - 1) * 100, mkt: (end.basket / start.basket - 1) * 100 };
+  }).filter((x, i) => i > 0 || keys.length === 1 || x.bot !== 0 || x.mkt !== 0).slice(-8);
+  if (rows.length < 2) { $("months").innerHTML = ""; return; }
+  const top = Math.max(1, ...rows.flatMap((x) => [x.bot, x.mkt])), bottom = Math.min(0, ...rows.flatMap((x) => [x.bot, x.mkt]));
+  const span = top - bottom, zero = (top / span) * 100;
+  const bar = (v, c) => {
+    const h = Math.max(2, (Math.abs(v) / span) * 100);
+    return v >= 0
+      ? `<i style="height:${h}%;background:${c};position:absolute;bottom:${100 - zero}%;${c === "var(--basket)" ? "right:8%" : "left:8%"}"></i>`
+      : `<i style="height:${h}%;background:${c};position:absolute;top:${zero}%;${c === "var(--basket)" ? "right:8%" : "left:8%"};border-radius:2px 2px 4px 4px;opacity:.85"></i>`;
+  };
+  $("months").innerHTML = `<div class="legend" style="margin-top:16px"><span><i class="dot" style="background:var(--up)"></i>Bot</span><span><i class="dot" style="background:var(--basket)"></i>Marché</span><span>par mois</span></div>
+    <div class="months">${rows.map((x) => `
+      <div class="m"><div class="pair"><div class="zero" style="top:${zero}%"></div>${bar(x.bot, x.bot >= 0 ? "var(--up)" : "var(--down)")}${bar(x.mkt, "var(--basket)")}</div>
+      <div class="lbl">${new Date(x.k + "-01T00:00:00Z").toLocaleDateString("fr-FR", { month: "short", timeZone: "UTC" }).replace(".", "")}</div></div>`).join("")}</div>`;
 }
 
 // ------------------------------------------------------------------ graphique

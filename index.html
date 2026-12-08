@@ -150,6 +150,12 @@ svg.chart { width: 100%; height: 180px; display: block; touch-action: pan-y; }
 .banner { background: rgba(255,181,71,.1); border: 1px solid rgba(255,181,71,.3); color: var(--warn);
   border-radius: 16px; padding: 10px 12px; font-size: 13px; margin-bottom: 14px; display: none; }
 .banner.err { background: rgba(255,93,115,.1); border-color: rgba(255,93,115,.3); color: var(--down); }
+.months { display: flex; align-items: flex-end; gap: 6px; height: 110px; margin-top: 14px; padding-top: 8px; position: relative; }
+.months .m { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 3px; min-width: 0; }
+.months .pair { display: flex; align-items: flex-end; gap: 2px; height: 100%; width: 100%; justify-content: center; position: relative; }
+.months .pair i { width: 42%; max-width: 12px; border-radius: 4px 4px 2px 2px; display: block; }
+.months .lbl { font-size: 10px; color: var(--faint); font-weight: 700; text-transform: uppercase; }
+.months .zero { position: absolute; left: 0; right: 0; height: 1px; background: rgba(255,255,255,.12); }
 .page-title { font-size: 28px; font-weight: 850; letter-spacing: -.7px; margin: 4px 2px 14px; }
 .foot { color: var(--faint); font-size: 12px; text-align: center; margin: 18px 8px 0; }
 
@@ -215,6 +221,15 @@ section[data-tab].on { display: block; }
       <div class="stat"><div class="k">Pire chute du marché</div><div class="v num" id="ddBh">—</div></div>
     </div>
     <div class="vs" id="vsText"></div>
+  </div>
+
+  <div class="card" id="statsCard" style="display:none">
+    <h2>Bilan <span class="aside" id="statsRange"></span></h2>
+    <div class="ranges" id="periods" style="margin:0 0 12px">
+      <button data-p="7" class="on">Semaine</button><button data-p="30">Mois</button><button data-p="0">Depuis le début</button>
+    </div>
+    <div class="stats" id="statsGrid"></div>
+    <div id="months"></div>
   </div>
 </section>
 
