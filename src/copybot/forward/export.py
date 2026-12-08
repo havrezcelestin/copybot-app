@@ -17,6 +17,7 @@ from copybot.backtest import allocation
 from copybot.backtest.allocation import BtcFilter, Series, VolTarget, run_allocation
 from copybot.backtest.models import Candle
 from copybot.backtest.trials import RegistryError, TrialRegistry
+from copybot.forward import carnet as cn
 from copybot.forward import tracker as tr
 
 UTC = timezone.utc
@@ -64,6 +65,13 @@ def signal(cfg: tr.ForwardConfig, candles: dict[str, list[Candle]]) -> dict[str,
 def build_status(
     paths: tr.Paths, candles: dict[str, list[Candle]], *, now: datetime, published_by: str = "copybot paper export"
 ) -> dict[str, Any]:
+    return build_status_and_carnet(paths, candles, now=now, published_by=published_by)[0]
+
+
+def build_status_and_carnet(
+    paths: tr.Paths, candles: dict[str, list[Candle]], *, now: datetime, published_by: str = "copybot paper export"
+) -> tuple[dict[str, Any], cn.Carnet]:
+    """Comme ``build_status``, plus le carnet de bord du bot principal (mêmes ordres, même calcul)."""
     cfg = tr.load_config(paths)
     snap = tr.compute(cfg, candles, now=now)
     try:
@@ -92,7 +100,7 @@ def build_status(
         status.update(
             {"summary": None, "curve": [], "positions": [], "cash": float(Decimal(cfg.capital)), "orders": []}
         )
-        return status
+        return status, main_carnet(cfg, snap, [], candles, now=now)
     orders: list[dict] = []
     end = datetime.fromisoformat(snap.days[-1]["date"]).replace(tzinfo=UTC) + DAY
     res = run_allocation(
@@ -156,7 +164,40 @@ def build_status(
             ],
         }
     )
-    return status
+    return status, main_carnet(cfg, snap, orders, candles, now=now)
+
+
+def main_carnet(cfg: tr.ForwardConfig, snap: tr.Snapshot, orders: list[dict], candles, *, now: datetime) -> cn.Carnet:
+    """Carnet de bord du bot principal (panier du suivi, frais compris, comme référence)."""
+    days = [(datetime.fromisoformat(d["date"]).date(), Decimal(d["value"])) for d in snap.days]
+    basket = [Decimal(d["basket_value"]) for d in snap.days]
+    return cn.build(
+        capital=Decimal(cfg.capital),
+        days=days,
+        orders=orders,
+        daily=candles,
+        symbols=list(cfg.symbols),
+        reason=cn.main_reason(candles),
+        basket=basket,
+        warnings=snap.warnings,
+        today=now.date(),
+    )
+
+
+def challenger_carnet(
+    snap, hourly: dict[str, list[Candle]], daily: dict[str, list[Candle]], *, now: datetime
+) -> cn.Carnet:
+    days = [(datetime.fromisoformat(d["date"]).date(), Decimal(d["value"])) for d in snap.days]
+    return cn.build(
+        capital=Decimal(snap.config.capital),
+        days=days,
+        orders=snap.orders,
+        daily=daily,
+        symbols=list(snap.config.symbols),
+        reason=cn.challenger_reason(daily),
+        fallback_cost=cn.market_fallback_cost(hourly),
+        today=now.date(),
+    )
 
 
 def write_status(status: dict[str, Any], out_dir: Path) -> Path:

@@ -39,6 +39,7 @@ PREREG_V2_SHA256 = "b1a2a2206ae1671bbf9ae9832fa3b3d7ed66085152ab4059e2689a6a0365
 PREREG_V3_SHA256 = "cf02758907eeb5acef56606b30c0004d551aad82f192441bf58ddb92c2029c70"
 PREREG_V4_SHA256 = "9b56bc5f84fbf3284f1fc7f0196378b7676d2bcb4cef32b1ad24164e3b8329fc"
 PREREG_V5_SHA256 = "85b61b9f886da92a2b06793b4e0877902676785c6516eec5d59fbe87d1ed4461"
+EVOLUTION_SHA256 = "a92d905e9c9fa390b7cca3964a19e6a2ca49af38858e171681cbeefa5d254ef2"  # docs/evolution_protocol.md
 
 # Seuils du protocole v1 tels que pré-inscrits (section 4) : comparés à ceux du code.
 PREREG_V1_THRESHOLDS = {
@@ -340,6 +341,21 @@ def check_protocol_v4(docs: Path) -> list[Check]:
     return out
 
 
+def check_evolution(docs: Path) -> list[Check]:
+    """Protocole d'évolution sous contrôle : règles du carnet de bord et de promotion figées."""
+    path = docs / "evolution_protocol.md"
+    if not path.is_file():
+        return [Check("Évolution sous contrôle", "règles", FAIL, f"introuvable : {path}")]
+    digest = normalized_sha256(path)
+    ok = digest == EVOLUTION_SHA256
+    detail = (
+        "inchangées (empreinte SHA-256 conforme)"
+        if ok
+        else f"MODIFIÉES : empreinte {digest[:12]}… ≠ {EVOLUTION_SHA256[:12]}…"
+    )
+    return [Check("Évolution sous contrôle", "règles", OK if ok else FAIL, detail)]
+
+
 def check_protocol_v5(docs: Path) -> list[Check]:
     """Protocole v5 (ordres limites) : pré-inscription figée, registre intact, gel et réserve entrevue."""
     from copybot.backtest.research_v5 import Paths
@@ -541,6 +557,7 @@ def run_doctor(
     checks += check_protocol_v3(docs or PROJECT_ROOT / "docs")
     checks += check_protocol_v4(docs or PROJECT_ROOT / "docs")
     checks += check_protocol_v5(docs or PROJECT_ROOT / "docs")
+    checks += check_evolution(docs or PROJECT_ROOT / "docs")
     checks += check_forward(forward_dir or PROJECT_ROOT / "data" / "forward", now=now)
     return checks
 

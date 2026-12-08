@@ -2,6 +2,18 @@
 
 ## Non publié
 
+### Carnet de bord et évolution sous contrôle
+- `docs/evolution_protocol.md`, figé avant le premier jour du duel (empreinte contrôlée par `doctor`) :
+  types de problèmes et seuils, revue tous les 91 jours, pistes tirées d'une table fixe, règles de
+  promotion et d'élimination des challengers. Le système propose, une personne décide : rien n'est
+  changé automatiquement, argent fictif uniquement.
+- `forward/carnet.py` : chaque ordre fictif avec sa raison, allers-retours (coût moyen pondéré,
+  `Decimal`), problèmes (grosse perte, frais, vente au marché, chute, retard sur le marché, hausse
+  ratée, données), bilans par semaine, statistiques. Ne touche pas au calcul des bots.
+- `forward/evolution.py` et `copybot paper review` : revue écrite dans `data/forward/revues/`.
+- App : onglet « Carnet » (bot principal ou challenger, compte à rebours de la revue, règles du
+  duel, pistes, problèmes, semaines, ordres expliqués).
+
 ### Challenger horaire en duel (NON VALIDÉ)
 - `forward/challenger.py` et `copybot paper init --challenger` : le meilleur essai v5 suivi en argent
   fictif à côté du finaliste v3 (journal à empreintes chaînées, jours vérifiés à chaque mise à jour,

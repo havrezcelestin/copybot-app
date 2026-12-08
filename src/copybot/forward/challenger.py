@@ -144,7 +144,9 @@ def compute(
     cfg: ChallengerConfig, hourly: dict[str, list[Candle]], daily: dict[str, list[Candle]]
 ) -> ChallengerSnapshot:
     if code_sha256() != cfg.code_sha256:
-        raise ForwardError("le code du moteur horaire a changé depuis le début du challenger : résultats non comparables")
+        raise ForwardError(
+            "le code du moteur horaire a changé depuis le début du challenger : résultats non comparables"
+        )
     missing = [s for s in cfg.symbols if not hourly.get(s) or not daily.get(s)]
     if missing:
         raise ForwardError(f"bougies horaires ou journalières manquantes pour {', '.join(missing)}")
@@ -178,7 +180,9 @@ def compute(
         holdings[o["symbol"]] = holdings.get(o["symbol"], Decimal(0)) + sign * o["qty"]
         cash -= sign * o["qty"] * o["price"] + o["fee"]
     holdings = {s: q for s, q in holdings.items() if q}
-    days = [{"date": (res.days[k] - DAY).date().isoformat(), "value": str(res.values[k])} for k in range(1, len(res.values))]
+    days = [
+        {"date": (res.days[k] - DAY).date().isoformat(), "value": str(res.values[k])} for k in range(1, len(res.values))
+    ]
     return ChallengerSnapshot(cfg, days, holdings, cash, seen, res.fees, last)
 
 

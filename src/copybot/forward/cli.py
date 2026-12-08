@@ -39,6 +39,7 @@ def add_paper_parser(sub) -> None:
         ("update", "rejoue les nouveaux jours et les inscrit au journal"),
         ("status", "affiche l'état"),
         ("export", "prépare l'app téléphone (status.json + interface) dans un dossier"),
+        ("review", "revue du carnet de bord : problèmes, pistes, règles de promotion (ne change rien)"),
     ):
         q = psub.add_parser(name, parents=[common], help=text)
         q.add_argument("--config", default=None, help="fichier TOML (défaut : config/settings.toml)")
@@ -85,6 +86,7 @@ def _challenger(args, paths: tr.Paths, now: datetime, *, write: bool):
         print(f"Challenger (NON VALIDÉ) : {added} nouveau(x) jour(s) inscrit(s).")
     else:
         snap = ch.compute(cfg, hourly, daily)
+    snap.hourly = hourly  # pour le carnet de bord (raisons et ventes au marché)
     s = ch.summary(snap)
     q = Decimal("0.01")
     if s["started"]:
@@ -95,6 +97,29 @@ def _challenger(args, paths: tr.Paths, now: datetime, *, write: bool):
     else:
         print(f"Challenger {cfg.strategy} : pas encore commencé (début {cfg.start}).")
     return snap
+
+
+def _carnets(main_carnet, csnap, candles, now: datetime) -> tuple[dict, str]:
+    """Bloc « carnet » de status.json (carnets des deux bots + évolution) et texte de la revue."""
+    from copybot.forward import carnet as cn
+    from copybot.forward import evolution as ev
+    from copybot.forward.export import challenger_carnet
+
+    out: dict = {"main": cn.to_json(main_carnet)}
+    carnets = {"Bot principal": main_carnet}
+    chal = None
+    market = None
+    if csnap is not None:
+        c = challenger_carnet(csnap, getattr(csnap, "hourly", {}), candles, now=now)
+        out["challenger"] = cn.to_json(c)
+        carnets["Challenger"] = c
+        chal = ev.Bot("Challenger", c.capital, c.days, c)
+        if c.days:
+            market = cn.market_values(candles, list(csnap.config.symbols), [d for d, _ in c.days], c.capital) or None
+    main = ev.Bot("Bot principal", main_carnet.capital, main_carnet.days, main_carnet)
+    status = ev.status(main, chal, market, now.date())
+    out["evolution"] = status
+    return out, ev.render_review(status, carnets, now.date())
 
 
 def _print(snap: tr.Snapshot) -> None:
@@ -137,18 +162,31 @@ def run_paper(args: argparse.Namespace) -> int:
         if args.paper_command == "export":
             import shutil
 
-            from copybot.forward.export import build_status, write_status
+            from copybot.forward.export import build_status_and_carnet, write_status
 
             out = Path(args.out) if args.out else DEFAULT_APP_OUT
-            status = build_status(paths, candles, now=now)
+            status, main_carnet = build_status_and_carnet(paths, candles, now=now)
             csnap = _challenger(args, paths, now, write=False)
             if csnap is not None:
                 from copybot.forward.export import challenger_status
 
                 status["challenger"] = challenger_status(csnap, candles)
+            status["carnet"] = _carnets(main_carnet, csnap, candles, now)[0]
             shutil.copytree(APP_DIR, out, dirs_exist_ok=True)  # interface d'abord, données ensuite
             write_status(status, out)
             print(f"App prête dans {out} (status.json du {status['generated_utc']}).")
+            return 0
+        if args.paper_command == "review":
+            from copybot.forward.export import build_status_and_carnet
+
+            _, main_carnet = build_status_and_carnet(paths, candles, now=now)
+            csnap = _challenger(args, paths, now, write=False)
+            _, text = _carnets(main_carnet, csnap, candles, now)
+            out = paths.root / "revues" / f"{now.date().isoformat()}.md"
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_text(text, encoding="utf-8")
+            print(text)
+            print(f"Revue écrite dans {out}")
             return 0
         if args.paper_command == "update":
             snap, added = tr.update(paths, candles, now=now)

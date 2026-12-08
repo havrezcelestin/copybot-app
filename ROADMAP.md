@@ -293,6 +293,13 @@ partir du 9 décembre 2026 (`copybot paper init --challenger`). Stress-tests sur
 développement seulement (`scripts/stress_challenger.py`, `docs/results/challenger_stress.md`) :
 diagnostic de ses points faibles, jamais utilisé pour le régler.
 
+**Carnet de bord et évolution sous contrôle (8 décembre 2026).** Chaque ordre fictif est noté avec
+sa raison et son résultat ; les problèmes et les bilans de la semaine sont dans l'app. Tous les 91
+jours (première revue le 10 mars 2027), `copybot paper review` propose des pistes tirées d'une table
+fixe et mesure les règles de promotion (182 jours, 30 allers-retours, P1 à P3) et d'élimination
+(E1, E2) : `docs/evolution_protocol.md`. Une piste ne devient un challenger qu'avec l'accord de
+l'utilisateur, écrite avant tout essai et comptée dans N.
+
 ### Phase 4 : gestion du risque complète ⏳ *fondations en place (simulation)*
 
 **Avancement (étape A du module d'exécution, simulation uniquement) :** `copybot exec` avec

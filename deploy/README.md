@@ -75,6 +75,7 @@ besoin de rester allumé : la tâche rattrape les jours manqués au démarrage s
 .\.venv\Scripts\copybot.exe paper init --challenger    # facultatif : challenger horaire NON VALIDÉ, en parallèle
 .\deploy\windows\installer_tache.ps1                    # tâche planifiée chaque jour à 03:00
 .\.venv\Scripts\copybot.exe paper status               # où en sont les 100 USDT fictifs
+.\.venv\Scripts\copybot.exe paper review               # revue du carnet de bord (pistes, règles du duel)
 ```
 
 - Journal d'exécution : `data\forward\taches.log` ; rapport : `data\forward\rapport.md`.
