@@ -115,3 +115,14 @@ Références sur la même période et avec les mêmes coûts : **B&H panier** et
 ---
 
 ## Annexes (précisions datées)
+
+### A1 — 8 décembre 2026 : nombre d'essais v3 (erreur de transcription)
+
+Le critère F1 écrit « 19 (v2) + 77 (v3) ». C'est une erreur : le registre v3 contient **58** essais ;
+77 est le total v2 + v3 (19 + 58). L'erreur a été découverte quand l'étape `finalize` a refusé de
+tourner, **après** l'exploration. Pour ne rien assouplir, le chiffre écrit est conservé, ce qui est le
+choix le plus sévère :
+- **N = 19 + 77 + nombre d'essais v4 = 141**, comme écrit (le seuil du hasard monte avec N) ;
+- **V** = variance des Sharpe journaliers des essais réellement inscrits : 19 v2 + 58 v3 + 45 v4 = 122.
+
+Aucun seuil, aucune famille et aucune date ne change.

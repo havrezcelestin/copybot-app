@@ -37,7 +37,7 @@ PREREG_V1_SHA256 = "409ae9489d69fb998cb206b15449f78285be8c0421c7cdc4b4ec87e3de78
 PREREG_V2_SHA256 = "b1a2a2206ae1671bbf9ae9832fa3b3d7ed66085152ab4059e2689a6a03650a78"
 # Empreinte de docs/phase3_preregistration_v3.md (écrit et figé le 7 décembre 2026), même règle.
 PREREG_V3_SHA256 = "cf02758907eeb5acef56606b30c0004d551aad82f192441bf58ddb92c2029c70"
-PREREG_V4_SHA256 = "12d1316f1fa0facc07700293daf6cca3a1e833e0be0224550c5f9fc9cb28242f"
+PREREG_V4_SHA256 = "9b56bc5f84fbf3284f1fc7f0196378b7676d2bcb4cef32b1ad24164e3b8329fc"
 
 # Seuils du protocole v1 tels que pré-inscrits (section 4) : comparés à ceux du code.
 PREREG_V1_THRESHOLDS = {

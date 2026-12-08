@@ -51,7 +51,8 @@ class ProtocolV4:
     slippage_bps: Decimal = Decimal(5)
     stress: int = 3
     v2_trials: int = 19
-    v3_trials: int = 77
+    v3_trials: int = 58  # registre v3 réel (annexe A1)
+    n_declared_extra: int = 19  # N écrit = 19 + 77 + v4 : 19 de plus que les essais réels (annexe A1)
     min_dsr: float = 0.95
     max_p_value: float = 0.05
     max_dd_pct: float = 35.0
@@ -232,7 +233,8 @@ def judge(m: Market, p: ProtocolV4, engine: Engine, paths: Paths) -> dict[str, A
     if not records:
         raise ValueError("registre vide : lancez d'abord l'exploration")
     trials = earlier_daily_sharpes(paths, p) + [r["data"]["daily_sharpe"] for r in records]
-    n_trials, var = len(trials), statistics.variance(trials)
+    # Annexe A1 : N = 19 + 77 + essais v4 (chiffre écrit, le plus sévère) ; V sur les essais réels.
+    n_trials, var = len(trials) + p.n_declared_extra, statistics.variance(trials)
     sr0 = expected_max_sharpe(var, n_trials)
     strategies = candidates_by_key()
     basket = basket_values(m, p, engine, start=p.measure_start, end=p.dev_end)
@@ -292,7 +294,7 @@ def freeze(j: dict[str, Any], paths: Paths) -> None:
         "",
         f"Gel du {datetime.now(UTC):%Y-%m-%d %H:%M} (UTC), AVANT toute lecture de la réserve entrevue.",
         "",
-        f"- Essais comptés : **{j['n_trials']}** (19 v2 + 77 v3 + {j['v4_trials']} v4).",
+        f"- Essais comptés : **{j['n_trials']}** (19 + 77 + {j['v4_trials']}, annexe A1 ; essais réels : 19 v2, 58 v3, {j['v4_trials']} v4).",
         f"- Dernier maillon du registre : `{j['registry_head']}`",
         f"- Empreinte du code des stratégies (`backtest/intraday.py`) : `{j['code_sha256']}`",
         "",
@@ -388,7 +390,7 @@ def render_markdown(j: dict[str, Any], p: ProtocolV4) -> str:
         "" if p.conforms() else "\n> ⚠️ **NON CONFORME AU PROTOCOLE PRÉ-INSCRIT.**\n",
         f"- Période de mesure : {p.measure_start.date()} → {(p.dev_end - DAY).date()}, Binance 1h et 15m, "
         "BTC, ETH, SOL, frais 0,1 % et slippage 5 pb.",
-        f"- Essais comptés : **{j['n_trials']}** (19 v2 + 77 v3 + {j['v4_trials']} v4). Sharpe journalier que le "
+        f"- Essais comptés : **{j['n_trials']}** (19 + 77 + {j['v4_trials']}, annexe A1). Sharpe journalier que le "
         f"hasard seul atteindrait au mieux : {j['sr0_daily']:.4f}.",
         f"- B&H panier : rendement {b['return_pct']:.1f} %, Sharpe {b['sharpe']:.2f}, DD max {b['max_drawdown_pct']:.1f} %.",
         "",

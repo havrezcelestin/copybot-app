@@ -88,7 +88,9 @@ def test_grid_has_45_unique_configurations():
 
 def test_prereg_v4_is_frozen():
     assert normalized_sha256(ROOT / "docs" / "phase3_preregistration_v4.md") == PREREG_V4_SHA256
-    assert r4.ProtocolV4().conforms() and r4.ProtocolV4().min_orders == 200
+    p = r4.ProtocolV4()
+    assert p.conforms() and p.min_orders == 200
+    assert p.v2_trials + p.v3_trials + p.n_declared_extra == 19 + 77  # annexe A1 : N écrit conservé
 
 
 @pytest.mark.parametrize("key", [c.key() for c in it.v4_candidates() if c.timeframe == "1h"])
