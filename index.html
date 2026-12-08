@@ -9,6 +9,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="copybot">
 <meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <title>copybot</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -16,7 +17,7 @@
 <style>
 :root {
   --bg: #07090f; --card: rgba(20, 25, 37, .72); --line: rgba(255,255,255,.07);
-  --text: #f2f5fa; --muted: #8b96ab; --faint: #586379;
+  --text: #f2f5fa; --muted: #9aa4b8; --faint: #8590a6;
   --up: #22e39a; --down: #ff5d73; --warn: #ffb547; --accent: #6c8cff; --accent2: #a46cff; --basket: #7d889c;
   --radius: 22px;
   --top: env(safe-area-inset-top); --bottom: env(safe-area-inset-bottom);
@@ -43,7 +44,8 @@ header { display: flex; align-items: center; justify-content: space-between; mar
 .brand img { width: 36px; height: 36px; border-radius: 11px; box-shadow: 0 6px 18px rgba(34,227,154,.18); }
 .brand .name { font-weight: 800; font-size: 19px; letter-spacing: -.3px; line-height: 1.1; }
 .brand .hello { color: var(--muted); font-size: 12px; font-weight: 500; }
-.icon-btn { background: var(--card); border: 1px solid var(--line); color: var(--text); width: 40px; height: 40px;
+.brand .hello.late { color: var(--warn); font-weight: 700; }
+.icon-btn { background: var(--card); border: 1px solid var(--line); color: var(--text); width: 44px; height: 44px;
   border-radius: 14px; display: grid; place-items: center; cursor: pointer; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
 .icon-btn svg { width: 18px; height: 18px; }
 .icon-btn.spin svg { animation: spin .9s linear infinite; }
@@ -72,7 +74,7 @@ svg.chart { width: 100%; height: 180px; display: block; touch-action: pan-y; }
   border-radius: 12px; padding: 7px 10px; font-size: 12px; white-space: nowrap; opacity: 0; transition: opacity .12s;
   backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 .ranges { display: flex; gap: 4px; margin-top: 8px; background: rgba(0,0,0,.25); padding: 4px; border-radius: 14px; position: relative; }
-.ranges button { flex: 1; background: none; color: var(--muted); border: 0; border-radius: 10px; padding: 7px 0;
+.ranges button { flex: 1; background: none; color: var(--muted); border: 0; border-radius: 10px; padding: 7px 0; min-height: 38px;
   font-weight: 700; font-size: 12.5px; cursor: pointer; transition: background .15s, color .15s; }
 .ranges button.on { background: rgba(255,255,255,.1); color: var(--text); }
 .legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); margin-top: 10px; position: relative; }
@@ -181,6 +183,12 @@ nav button.on svg { color: var(--accent); }
 .countdown { font-size: 34px; font-weight: 850; letter-spacing: -1px; }
 .piste { background: rgba(164,108,255,.08); border: 1px solid rgba(164,108,255,.22); border-radius: 14px; padding: 10px 12px; margin-top: 8px; font-size: 13.5px; }
 .piste b { color: var(--accent2); }
+button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+.chart-dates { display: flex; justify-content: space-between; font-size: 11px; color: var(--faint); font-weight: 650; margin: 2px 0 0; position: relative; }
+.more { display: block; width: 100%; margin-top: 10px; background: rgba(255,255,255,.05); border: 1px solid var(--line); color: var(--text);
+  border-radius: 12px; padding: 11px; font-weight: 700; font-size: 13.5px; cursor: pointer; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 section[data-tab] { display: none; animation: fade .22s ease; }
 section[data-tab].on { display: block; }
 @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
@@ -198,7 +206,7 @@ section[data-tab].on { display: block; }
   </button>
 </header>
 
-<div class="banner" id="banner"></div>
+<div class="banner" id="banner" role="status" aria-live="polite"></div>
 
 <section data-tab="home" class="on">
   <div class="hero">
@@ -206,7 +214,8 @@ section[data-tab].on { display: block; }
     <div class="balance num" id="balance"><div class="skeleton" style="width:60%;height:44px"></div></div>
     <div class="delta" id="delta"></div>
     <div id="chartCard" style="display:none">
-      <div class="chart-wrap"><svg class="chart" id="chart" preserveAspectRatio="none"></svg><div class="tip" id="tip"></div></div>
+      <div class="chart-wrap"><svg class="chart" id="chart" preserveAspectRatio="none" role="img" aria-label="Courbe du bot et du marché"></svg><div class="tip" id="tip"></div></div>
+      <div class="chart-dates" id="chartDates"></div>
       <div class="ranges" id="ranges">
         <button data-r="7">7 J</button><button data-r="30">1 M</button><button data-r="90">3 M</button><button data-r="0" class="on">Tout</button>
       </div>
@@ -240,7 +249,7 @@ section[data-tab].on { display: block; }
   <div class="card" id="duelCard" style="display:none">
     <h2>Duel des bots <span class="aside badge" style="font-size:9.5px;padding:3px 7px">ESSAI NON VALIDÉ</span></h2>
     <div class="stats" id="duelStats"></div>
-    <svg class="chart" id="duelChart" style="height:120px;margin-top:12px" preserveAspectRatio="none"></svg>
+    <svg class="chart" id="duelChart" role="img" aria-label="Courbes du bot principal et du challenger" style="height:120px;margin-top:12px" preserveAspectRatio="none"></svg>
     <div class="legend" id="duelLegend"></div>
     <p class="explain" id="duelText"></p>
     <div class="list" id="duelOrders" style="margin-top:6px"></div>
@@ -260,11 +269,13 @@ section[data-tab].on { display: block; }
   <div class="card"><h2>Ce que le bot détient <span class="aside" id="posTotal"></span></h2><div class="list" id="positions"></div></div>
   <div class="card"><h2>Agitation du marché <span class="aside">30 jours</span></h2><div id="vols"></div>
     <p class="explain" id="volText"></p></div>
+  <div class="card" id="chalPosCard" style="display:none"><h2>Ce que le challenger détient <span class="aside" id="chalPosTotal"></span></h2><div class="list" id="chalPositions"></div></div>
 </section>
 
 <section data-tab="orders">
   <div class="page-title">Ordres</div>
-  <div class="card"><h2>Achats et ventes fictifs <span class="aside" id="ordCount"></span></h2><div class="list" id="orders"></div></div>
+  <div class="ranges" id="ordPick" style="margin:0 0 14px;display:none"><button data-b="main" class="on">Bot principal</button><button data-b="challenger">Challenger</button></div>
+  <div class="card"><h2>Achats et ventes fictifs <span class="aside" id="ordCount"></span></h2><div class="list" id="orders"></div><button class="more" id="ordMore" style="display:none">Voir plus</button></div>
 </section>
 
 <section data-tab="carnet">
@@ -274,9 +285,9 @@ section[data-tab].on { display: block; }
     <div class="countdown num" id="evoCount"></div><p class="explain" id="evoText" style="margin-top:2px"></p>
     <div id="evoDuel"></div><div id="evoPistes"></div></div>
   <div class="card"><h2>Résultats des allers-retours <span class="aside" id="cbClosed"></span></h2><div class="stats" id="cbStats"></div></div>
-  <div class="card"><h2>Problèmes rencontrés <span class="aside" id="cbPbCount"></span></h2><div class="list" id="cbProblems"></div></div>
+  <div class="card"><h2>Problèmes rencontrés <span class="aside" id="cbPbCount"></span></h2><div class="list" id="cbProblems"></div><button class="more" id="pbMore" style="display:none">Voir plus</button></div>
   <div class="card"><h2>Bilans de la semaine</h2><div class="list" id="cbWeeks"></div></div>
-  <div class="card"><h2>Chaque ordre et sa raison</h2><div class="list" id="cbEntries"></div></div>
+  <div class="card"><h2>Chaque ordre et sa raison</h2><div class="list" id="cbEntries"></div><button class="more" id="enMore" style="display:none">Voir plus</button></div>
   <p class="foot">Le carnet note tout, chaque jour. Il ne change jamais le bot tout seul : il propose, tu décides.</p>
 </section>
 
@@ -287,8 +298,8 @@ section[data-tab].on { display: block; }
   <p class="foot">Argent fictif uniquement : aucun ordre réel, aucune clé, aucune plateforme.<br>Les résultats passés ne garantissent rien.</p>
 </section>
 
-<nav id="nav">
-  <button data-t="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 4 8-8"/><path d="M15 8h5v5"/></svg>Accueil</button>
+<nav id="nav" aria-label="Sections">
+  <button data-t="home" class="on" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 4 8-8"/><path d="M15 8h5v5"/></svg>Accueil</button>
   <button data-t="positions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 4"/></svg>Positions</button>
   <button data-t="orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h13M7 12h13M7 17h13"/><path d="M3 7h.01M3 12h.01M3 17h.01"/></svg>Ordres</button>
   <button data-t="carnet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 21.5A2.5 2.5 0 0 1 6.5 19H20v3H6.5"/><path d="M9 7h7M9 11h5"/></svg>Carnet</button>
