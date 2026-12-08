@@ -2,6 +2,14 @@
 
 ## Non publié
 
+### Alertes téléphone et petites fonctionnalités de l'app
+- `forward/alertes.py` et `copybot paper alerts` : alertes ntfy sur les seules nouveautés (ordres,
+  problèmes importants, bilan de la semaine, record, duel, revue, données en retard), au plus 6 par
+  jour, jamais deux fois ; rien n'est envoyé sans `--send` ni sans le secret `NTFY_TOPIC`. Le cloud
+  prévient aussi si le suivi du jour échoue.
+- App : « Depuis ta dernière visite », simulateur « Et si j'avais mis… » (fictif), bouton de
+  partage du résumé, prochaine mise à jour, état et historique des notifications, petit lexique.
+
 ### Suivi fictif dans le cloud GitHub (plus besoin du PC)
 - `deploy/cloud/` : travail quotidien GitHub Actions (`suivi.yml`, `suivi.sh`), mise en ligne
   (`mettre_en_ligne.ps1`) et recopie des journaux sur le PC (`recuperer_etat.ps1`).

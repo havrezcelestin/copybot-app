@@ -115,7 +115,7 @@ l'app contient trois branches : `main` (l'app publiée et `.github/workflows/sui
 ```powershell
 .\deploy\cloud\mettre_en_ligne.ps1      # une fois, puis après chaque modification du code
 .\deploy\windows\desinstaller_tache.ps1 # la tâche du PC n'est plus utile (un seul écrivain du journal)
-.\deploy\cloudecuperer_etat.ps1       # recopier les journaux du cloud sur le PC (paper status, doctor)
+.\deploy\cloud\recuperer_etat.ps1   # recopier les journaux du cloud sur le PC (paper status, doctor)
 ```
 
 - Prix : adresse Binance « données publiques seulement » (`data-api.binance.vision`), car les
@@ -124,8 +124,26 @@ l'app contient trois branches : `main` (l'app publiée et `.github/workflows/sui
 - Versions des bibliothèques figées (`deploy/cloud/requirements.txt`) : les mêmes que le PC qui a
   fait la vérification.
 - Une erreur (journal qui ne correspond plus, données absentes) arrête le travail : GitHub envoie un
-  e-mail au propriétaire du dépôt. Le dépôt est public : aucun secret, aucune clé, argent fictif.
+  e-mail au propriétaire du dépôt. Le dépôt est public : aucune clé de plateforme, argent fictif.
 - `deploy\windows\publier_app.ps1` ne publie plus rien une fois le cloud en marche.
+
+### Alertes sur le téléphone (facultatif, gratuit, sans compte)
+
+Après chaque suivi, `copybot paper alerts` compare l'app du jour à sa mémoire
+(`etat/forward/alertes.json`) et ne prévient que des nouveautés, au plus 6 messages par jour :
+achats et ventes fictifs (regroupés), problèmes « attention » et « alerte » du carnet, bilan de la
+semaine, nouveau record (au plus une fois par semaine), changement de meneur du duel, décision
+possible selon le protocole, rappels de revue (J−7 et jour J), données en retard, suivi en panne.
+
+1. Installer l'application **ntfy** (iPhone ou Android) et s'abonner à un sujet long et impossible à
+   deviner (au moins 12 caractères : lettres, chiffres, `-`, `_`). Qui connaît le sujet peut lire
+   les messages : ils ne contiennent que des chiffres fictifs.
+2. Dans le dépôt GitHub de l'app : Settings → Secrets and variables → Actions → New repository
+   secret, nom `NTFY_TOPIC`, valeur = le sujet. C'est tout.
+
+Sans ce secret, rien n'est envoyé (les nouveautés sont notées en silence : pas de rafale le jour de
+l'activation, juste un message de bienvenue). Essai local sans rien envoyer :
+`copybot paper alerts --status outputs/app/status.json`. ntfy.sh est un service tiers.
 
 ## Notes
 

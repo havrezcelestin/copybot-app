@@ -36,4 +36,14 @@ jobs:
           pip install -q -r moteur/deploy/cloud/requirements.txt
           pip install -q --no-deps -e ./moteur
       - name: Suivi du jour et publication de l'app
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}  # facultatif : alertes sur le telephone (application ntfy)
         run: bash moteur/deploy/cloud/suivi.sh
+      - name: Prevenir le telephone si le suivi a echoue
+        if: failure()
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: |
+          if [ -n "$NTFY_TOPIC" ]; then
+            curl -s -m 20 -H "Title: Suivi fictif en panne" -H "Priority: 4" -H "Tags: x" -d "Le suivi du jour a echoue. Detail : onglet Actions du depot GitHub." "https://ntfy.sh/$NTFY_TOPIC" || true
+          fi

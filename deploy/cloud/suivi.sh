@@ -24,6 +24,10 @@ if [ -f "$STATE/challenger/challenger.json" ]; then
 fi
 copybot paper update --dir "$STATE" --db "$DB"
 copybot paper export --dir "$STATE" --db "$DB" --out "$OUT"
+# Alertes telephone (ntfy) : seulement si le secret NTFY_TOPIC existe ; un echec d'envoi ne bloque pas l'app
+OWNER="${GITHUB_REPOSITORY%%/*}"
+APP_URL="https://${OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/"
+copybot paper alerts --dir "$STATE" --status "$OUT/status.json" --send --app-url "$APP_URL" || echo "Alertes non envoyees."
 
 # Journaux : branche etat (ajout seulement, jamais de reecriture forcee)
 cd "$WS/etat"

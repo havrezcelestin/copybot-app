@@ -28,7 +28,8 @@ def test_workflow_is_minimal_and_secret_free():
     assert re.search(r'cron: "\d+ \d+ \* \* \*"', wf) and "workflow_dispatch" in wf
     perms = re.search(r"^permissions:\n((?:  .*\n)+)", wf, re.M).group(1)
     assert perms.strip().startswith("contents: write") and perms.count(":") == 1  # rien d'autre que le contenu
-    assert "secrets." not in wf and "pull_request" not in wf  # aucun secret, pas de code venu d'ailleurs
+    # un seul secret, facultatif : le sujet ntfy des alertes ; pas de code venu d'ailleurs
+    assert set(re.findall(r"secrets\.(\w+)", wf)) <= {"NTFY_TOPIC"} and "pull_request" not in wf
     assert "ref: moteur" in wf and "ref: etat" in wf and "ref: main" in wf
     assert "requirements.txt" in wf and "--no-deps" in wf
 
@@ -38,6 +39,8 @@ def test_cloud_script_never_force_pushes_and_uses_public_data_host():
     assert "set -euo pipefail" in sh and "COPYBOT_BINANCE_MARKET_DATA=1" in sh
     assert "--force" not in sh and "push -f" not in sh and "+HEAD" not in sh
     assert "paper update" in sh and "paper export" in sh
+    # alertes après l'export ; un échec d'envoi ne bloque pas la publication de l'app
+    assert sh.index("paper export") < sh.index("paper alerts") and '--send' in sh and '|| echo' in sh
     assert "! -name .github" in sh  # le travail quotidien n'efface jamais son propre fichier
     ps = (CLOUD / "mettre_en_ligne.ps1").read_text(encoding="utf-8")
     assert "--force" not in ps and "jamais remplaces" in ps  # la branche etat n'est jamais ecrasee

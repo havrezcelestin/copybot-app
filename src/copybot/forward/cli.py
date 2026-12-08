@@ -46,6 +46,14 @@ def add_paper_parser(sub) -> None:
         q.add_argument("--db", default=None, metavar="FICHIER", help="remplace data.db_path")
         if name == "export":
             q.add_argument("--out", default=None, metavar="DOSSIER", help="dossier de sortie (défaut : outputs/app)")
+    a = psub.add_parser(
+        "alerts",
+        parents=[common],
+        help="alertes téléphone (ntfy) sur les nouveautés de status.json ; n'envoie rien sans --send",
+    )
+    a.add_argument("--status", required=True, metavar="FICHIER", help="status.json produit par « paper export »")
+    a.add_argument("--send", action="store_true", help="envoie vraiment (sujet dans la variable NTFY_TOPIC)")
+    a.add_argument("--app-url", default=None, metavar="URL", help="adresse de l'app ouverte en touchant l'alerte")
     p.set_defaults(func=run_paper)
 
 
@@ -139,6 +147,33 @@ def _print(snap: tr.Snapshot) -> None:
     )
 
 
+def _alerts(args, paths: tr.Paths, now: datetime) -> int:
+    import os
+
+    from copybot.forward import alertes as al
+
+    status = Path(args.status)
+    if not status.is_file():
+        return _err(f"status.json introuvable : {status}")
+    if args.app_url and not args.app_url.startswith("https://"):
+        return _err("--app-url doit commencer par https://")
+    try:
+        msgs, sent = al.run(status, paths.root / al.MEMORY_FILE, now=now, do_send=args.send, click=args.app_url)
+    except (OSError, ValueError) as exc:  # réseau ou sujet invalide : le suivi, lui, est déjà à jour
+        return _err(f"alertes non envoyées : {exc}")
+    for m in msgs:
+        print(f"- {m.title} : {m.body}")
+    if not msgs:
+        print("Rien d'important aujourd'hui : aucune alerte.")
+    if not args.send:
+        print("(essai : rien n'est envoyé ; ajoutez --send)")
+    elif not os.environ.get("NTFY_TOPIC", "").strip():
+        print("Notifications désactivées (pas de NTFY_TOPIC) : rien n'est envoyé, les nouveautés sont notées.")
+    else:
+        print(f"{sent} alerte(s) envoyée(s).")
+    return 0
+
+
 def run_paper(args: argparse.Namespace) -> int:
     paths = tr.Paths(Path(args.dir) if args.dir else DEFAULT_DIR)
     now = datetime.now(timezone.utc)
@@ -157,6 +192,8 @@ def run_paper(args: argparse.Namespace) -> int:
             print(f"Suivi FICTIF créé dans {paths.root} : {cfg.strategy}, {cfg.capital} USDT, début le {cfg.start}.")
             print("Chaque jour : copybot data fetch, puis copybot paper update (ou la tâche planifiée).")
             return 0
+        if args.paper_command == "alerts":
+            return _alerts(args, paths, now)
         cfg = tr.load_config(paths)
         candles = _load(args, cfg)
         if args.paper_command == "export":
