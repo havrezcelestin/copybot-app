@@ -353,6 +353,9 @@ def main(argv: list[str] | None = None) -> int:
     add_data_parser(sub)
     add_backtest_parser(sub)
     add_exec_parser(sub)
+    from copybot.forward.cli import add_paper_parser
+
+    add_paper_parser(sub)
     for name, sp in sub.choices.items():
         if name == "data":
             sp.set_defaults(func=run_data)

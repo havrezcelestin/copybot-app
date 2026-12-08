@@ -211,7 +211,12 @@ def env(tmp_path):
 
 def run(env, **kw):
     checks = run_doctor(
-        env["conf"], kw.get("db", env["db"]), now=kw.get("now", NOW), docs=env["docs"], outputs=env["outputs"]
+        env["conf"],
+        kw.get("db", env["db"]),
+        now=kw.get("now", NOW),
+        docs=env["docs"],
+        outputs=env["outputs"],
+        forward_dir=env["docs"].parent / "forward",
     )
     return {(c.section, c.name): c for c in checks}
 

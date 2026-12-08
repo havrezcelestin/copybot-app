@@ -65,6 +65,22 @@ pré-inscription du protocole v1 a été modifiée.
 intervention. Pendant ces 7 jours, `copybot doctor` ne doit signaler aucun échec et les séries
 doivent rester « à jour ».
 
+## Windows : suivi fictif quotidien (gratuit, sur votre PC)
+
+Le suivi avec de l'argent fictif (`copybot paper`) ne décide qu'une fois par jour. Votre PC n'a pas
+besoin de rester allumé : la tâche rattrape les jours manqués au démarrage suivant.
+
+```powershell
+.\.venv\Scripts\copybot.exe paper init                 # une seule fois : 100 USDT fictifs, début demain
+.\deploy\windows\installer_tache.ps1                    # tâche planifiée chaque jour à 03:00
+.\.venv\Scripts\copybot.exe paper status               # où en sont les 100 USDT fictifs
+```
+
+- Journal d'exécution : `dataorward	aches.log` ; rapport : `dataorwardapport.md`.
+- `copybot doctor` signale un journal altéré ou une tâche arrêtée (aucun jour inscrit depuis 4 jours).
+- Pour arrêter : `.\deploy\windows\desinstaller_tache.ps1` (le journal est conservé).
+- Coût : 0 €. Aucune clé, aucun compte de plateforme, aucun crédit Claude.
+
 ## Notes
 
 - **Un seul écrivain à la fois.** DuckDB n'accepte qu'un processus en écriture sur la base ;

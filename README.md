@@ -56,7 +56,8 @@ Chaque commande a une aide (`--help`). Codes de retour :
 | `copybot data export` | Un fichier Parquet par série. |
 | `copybot backtest` | Backtest d'une stratégie : `--strategy`, `--param nom=valeur`, `--periods year\|half\|quarter\|N`, `--start`, `--end`, `--fee-pct`, `--slippage-bps`. |
 | `copybot walkforward` | Fenêtres glissantes : `--grid nom=v1,v2`, `--train-bars`, `--test-bars`, `--objective sharpe\|return\|calmar`. |
-| `copybot research` | Protocole v1 pré-inscrit : rapport Markdown et JSON sur les 8 critères, et verdict. |
+| `copybot research` | Protocoles pré-inscrits : `--protocol v1` (défaut), `v2` (portefeuille multi-cycles) et `v3` (recherche large, `--stage explore\|finalize\|holdout`). Chacun refuse de tourner si sa pré-inscription a changé. |
+| `copybot paper init\|update\|status` | **Suivi sur l'avenir avec de l'argent FICTIF** d'une stratégie figée (par défaut le finaliste v3, 100 USDT). Rattrape les jours manqués, journal à empreintes chaînées, jamais réécrit. Aucun ordre, aucune clé. Tâche planifiée Windows : `deploy/windows/`. |
 | `copybot exec …` | **Module d'exécution SIMULÉ** (`dry_run` par défaut, `paper`) : sessions, approbations, contrôles de risque, arrêt d'urgence, journal SQLite chaîné en ajout seul (`create`, `approve`, `revoke`, `run`, `status`, `log`, `kill`, `release`, `verify`). Aucun ordre réel possible. Voir [docs/EXECUTION_DESIGN_draft.md](docs/EXECUTION_DESIGN_draft.md). |
 | `copybot check-config` | Validation de `config/settings.toml`. |
 | `copybot run`, `copybot sweep-latency` | Prototype de copy trading sur signaux fictifs (voir [docs/PROTOTYPE_COPY_TRADING.md](docs/PROTOTYPE_COPY_TRADING.md)). |

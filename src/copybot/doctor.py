@@ -301,6 +301,44 @@ def check_protocol_v3(docs: Path) -> list[Check]:
     return out
 
 
+def check_forward(root: Path, now: datetime | None = None) -> list[Check]:
+    """Suivi fictif (copybot paper) : journal intact et à jour."""
+    from copybot.backtest.trials import RegistryError, TrialRegistry
+    from copybot.forward.tracker import Paths, load_config
+
+    paths = Paths(root)
+    if not paths.config.is_file():
+        return [Check("Suivi fictif", "suivi", OK, "aucun suivi démarré (copybot paper init)")]
+    cfg = load_config(paths)
+    try:
+        recs = TrialRegistry(paths.journal).verify()
+    except RegistryError as exc:
+        return [Check("Suivi fictif", "journal", FAIL, f"ALTÉRÉ : {exc}")]
+    now = now or datetime.now(timezone.utc)
+    if not recs:
+        start = cfg.start_dt
+        late = (now - start).days > 4
+        return [
+            Check(
+                "Suivi fictif",
+                "journal",
+                WARN if late else OK,
+                f"aucun jour inscrit, début le {cfg.start}" + (" : lancez copybot paper update" if late else ""),
+            )
+        ]
+    last = datetime.fromisoformat(recs[-1]["key"]).replace(tzinfo=timezone.utc)
+    age = (now - last).days
+    return [
+        Check(
+            "Suivi fictif",
+            "journal",
+            OK if age <= 4 else WARN,
+            f"{len(recs)} jours inscrits, chaîne intacte, dernier jour {recs[-1]['key']}"
+            + ("" if age <= 4 else f" (il y a {age} jours : tâche planifiée arrêtée ?)"),
+        )
+    ]
+
+
 def check_protocol(docs: Path, research_dir: Path) -> list[Check]:
     from copybot.backtest.research import Protocol
 
@@ -386,6 +424,7 @@ def run_doctor(
     now: datetime | None = None,
     docs: Path | None = None,
     outputs: Path | None = None,
+    forward_dir: Path | None = None,
 ) -> list[Check]:
     now = now or datetime.now(UTC)
     checks = check_environment()
@@ -406,6 +445,7 @@ def run_doctor(
     checks += check_protocol(docs or PROJECT_ROOT / "docs", settings.backtest.output_dir.parent / "research")
     checks += check_protocol_v2(docs or PROJECT_ROOT / "docs")
     checks += check_protocol_v3(docs or PROJECT_ROOT / "docs")
+    checks += check_forward(forward_dir or PROJECT_ROOT / "data" / "forward", now=now)
     return checks
 
 

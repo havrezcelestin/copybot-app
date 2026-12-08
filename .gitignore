@@ -7,6 +7,7 @@ outputs/
 data/*.duckdb
 data/*.duckdb.wal
 data/execution.sqlite*
+data/forward/
 data/parquet/
 .env
 .ruff_cache/

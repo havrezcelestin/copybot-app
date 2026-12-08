@@ -1,0 +1,90 @@
+"""Commande ``copybot paper`` : suivi sur l'avenir avec de l'argent FICTIF. AUCUN ordre réel, aucune clé."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from datetime import datetime, timezone
+from decimal import Decimal, InvalidOperation
+from pathlib import Path
+
+from copybot.forward import tracker as tr
+
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
+DEFAULT_DIR = PROJECT_ROOT / "data" / "forward"
+
+
+def _err(msg: str) -> int:
+    print(f"ERREUR : {msg}", file=sys.stderr)
+    return 1
+
+
+def add_paper_parser(sub) -> None:
+    p = sub.add_parser("paper", help="suivi sur l'avenir avec de l'argent FICTIF (aucun ordre réel)")
+    psub = p.add_subparsers(dest="paper_command", required=True, metavar="ACTION")
+    common = argparse.ArgumentParser(add_help=False)
+    common.add_argument("--dir", default=None, metavar="DOSSIER", help="dossier du suivi (défaut : data/forward)")
+    i = psub.add_parser("init", parents=[common], help="démarre un suivi (début : demain, jamais écrasé)")
+    i.add_argument("--capital", default="100", help="capital fictif en USDT (défaut : 100)")
+    i.add_argument("--strategy", default=tr.DEFAULT_STRATEGY, help=f"stratégie figée (défaut : {tr.DEFAULT_STRATEGY})")
+    for name, text in (("update", "rejoue les nouveaux jours et les inscrit au journal"), ("status", "affiche l'état")):
+        q = psub.add_parser(name, parents=[common], help=text)
+        q.add_argument("--config", default=None, help="fichier TOML (défaut : config/settings.toml)")
+        q.add_argument("--db", default=None, metavar="FICHIER", help="remplace data.db_path")
+    p.set_defaults(func=run_paper)
+
+
+def _load(args, cfg: tr.ForwardConfig):
+    from copybot.backtest.report import load_candles
+    from copybot.config import load_settings
+    from copybot.data.store import CandleStore
+
+    settings = load_settings(args.config)
+    db = Path(args.db) if args.db else settings.data.db_path
+    if not db.is_file():
+        raise tr.ForwardError(f"base introuvable {db} : lancez « copybot data fetch »")
+    with CandleStore(db, read_only=True) as store:
+        return {s: load_candles(store, cfg.exchange, s, "1d") for s in cfg.symbols}
+
+
+def _print(snap: tr.Snapshot) -> None:
+    s = tr.summary(snap)
+    print(f"Stratégie figée : {snap.config.strategy} — argent FICTIF, aucun ordre réel")
+    print(f"Début du suivi : {snap.config.start} ; capital fictif : {snap.config.capital} USDT")
+    for w in snap.warnings:
+        print(f"ATTENTION : {w}")
+    if not s["started"]:
+        print("Pas encore commencé : il faut au moins 2 clôtures après la date de début.")
+        return
+    q = Decimal("0.01")
+    print(
+        f"Après {s['days']} jours ({s['first']} → {s['last']}) : bot {s['value'].quantize(q)} USDT "
+        f"({s['return_pct'].quantize(q)} %, pire chute {s['max_drawdown_pct'].quantize(q)} %) ; "
+        f"acheter et garder {s['basket_value'].quantize(q)} USDT ({s['basket_return_pct'].quantize(q)} %)"
+    )
+
+
+def run_paper(args: argparse.Namespace) -> int:
+    paths = tr.Paths(Path(args.dir) if args.dir else DEFAULT_DIR)
+    now = datetime.now(timezone.utc)
+    try:
+        if args.paper_command == "init":
+            try:
+                capital = Decimal(args.capital)
+            except InvalidOperation:
+                return _err(f"capital invalide : {args.capital!r}")
+            cfg = tr.init(paths, now=now, strategy=args.strategy, capital=capital)
+            print(f"Suivi FICTIF créé dans {paths.root} : {cfg.strategy}, {cfg.capital} USDT, début le {cfg.start}.")
+            print("Chaque jour : copybot data fetch, puis copybot paper update (ou la tâche planifiée).")
+            return 0
+        cfg = tr.load_config(paths)
+        candles = _load(args, cfg)
+        if args.paper_command == "update":
+            snap, added = tr.update(paths, candles, now=now)
+            print(f"{added} nouveau(x) jour(s) inscrit(s) au journal. Rapport : {paths.report}")
+        else:
+            snap = tr.compute(cfg, candles, now=now)
+        _print(snap)
+        return 0
+    except tr.ForwardError as exc:
+        return _err(str(exc))

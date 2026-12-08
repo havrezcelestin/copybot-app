@@ -288,6 +288,14 @@ Conception : `docs/EXECUTION_DESIGN_draft.md`. Les étapes B (démo) et C (réel
 
 **Condition :** chaque garde-fou est couvert par un test qui le déclenche.
 
+### Suivi sur l'avenir avec de l'argent fictif ✅ *en place depuis le 8 décembre 2026*
+- `copybot paper` suit le finaliste v3 figé, `vol_target(base=btc_filter(n=50), target=0.3)`, avec
+  100 USDT fictifs à partir du **9 décembre 2026**, sur les vrais prix de clôture de Binance.
+- Gratuit : tâche planifiée Windows (`deploy/windows/`), rattrapage des jours manqués, journal à
+  empreintes chaînées jamais réécrit, contrôle dans `doctor`.
+- Ce suivi ne valide rien à lui seul : il faudra un protocole écrit à l'avance avant d'en tirer une
+  conclusion (au moins 6 à 12 mois).
+
 ### Phase 5 : démo sur données réelles (2 à 3 mois minimum)
 - Le bot tourne sur le VPS et passe ses ordres sur le **compte démo**.
 - Il est relancé automatiquement en cas d'arrêt, envoie des alertes et produit un rapport chaque semaine.

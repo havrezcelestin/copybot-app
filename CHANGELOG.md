@@ -23,6 +23,13 @@
 - Recherche v2 lancée le 7 décembre 2026 : **les 4 familles sont rejetées**, la réserve v2 n'a pas
   été lue (`docs/results/phase3_v2_research_report.md`).
 
+### Suivi fictif sur l'avenir
+- `copybot paper init|update|status` (`forward/`) : suivi quotidien d'une stratégie figée avec de
+  l'argent fictif, rattrapage des jours manqués, journal à empreintes chaînées, arrêt si un jour déjà
+  inscrit change (données corrigées ou code modifié), alerte si les données sont en retard.
+- Tâche planifiée Windows gratuite (`deploy/windows/`) et contrôle « Suivi fictif » dans `doctor`.
+- Suivi démarré le 8 décembre 2026 : finaliste v3, 100 USDT fictifs, début le 9 décembre 2026.
+
 ### Protocole v3 (en cours)
 - Pré-inscription figée le 7 décembre 2026 (`docs/phase3_preregistration_v3.md`) : recherche large,
   chaque essai compté dans un registre à empreintes chaînées (`backtest/trials.py`).
