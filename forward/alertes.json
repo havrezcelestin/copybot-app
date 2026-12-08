@@ -1,0 +1,10 @@
+{
+ "main": {
+  "incidents": []
+ },
+ "challenger": {
+  "incidents": []
+ },
+ "duel_status": "en attente",
+ "review_sent": []
+}
