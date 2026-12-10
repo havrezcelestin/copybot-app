@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-12-09T16:42:54+00:00",
+ "generated_utc": "2026-12-10T18:09:47+00:00",
  "fictitious": true,
  "strategy": "vol_target(base=btc_filter(n=50), target=0.3)",
  "start": "2026-12-09",
@@ -7,28 +7,28 @@
  "currency": "USDT",
  "started": false,
  "signal": {
-  "date": "2026-12-08",
+  "date": "2026-12-09",
   "target_weights_pct": {},
   "invested_pct": 0.0,
   "btc": {
-   "close": 47328.08,
-   "sma": 67839.62,
+   "close": 50433.05,
+   "sma": 67187.72,
    "n": 50,
    "above": false
   },
   "text": "Le BTC est en dessous de sa moyenne des 50 derniers jours : le bot reste en cash, à l'abri.",
   "vol_target_pct": 30.0,
   "vol30_pct": {
-   "BTC/USDT": 78.1,
-   "ETH/USDT": 74.0,
-   "SOL/USDT": 86.7
+   "BTC/USDT": 82.4,
+   "ETH/USDT": 77.5,
+   "SOL/USDT": 88.7
   }
  },
  "health": {
   "last_candles": {
-   "BTC/USDT": "2026-12-08",
-   "ETH/USDT": "2026-12-08",
-   "SOL/USDT": "2026-12-08"
+   "BTC/USDT": "2026-12-09",
+   "ETH/USDT": "2026-12-09",
+   "SOL/USDT": "2026-12-09"
   },
   "warnings": [],
   "journal": {
@@ -50,9 +50,9 @@
   "capital": 100.0,
   "started": false,
   "last_bar": {
-   "BTC/USDT": "2026-12-09T15:00+00:00",
-   "ETH/USDT": "2026-12-09T15:00+00:00",
-   "SOL/USDT": "2026-12-09T15:00+00:00"
+   "BTC/USDT": "2026-12-10T17:00+00:00",
+   "ETH/USDT": "2026-12-10T17:00+00:00",
+   "SOL/USDT": "2026-12-10T17:00+00:00"
   },
   "summary": null,
   "curve": [],
@@ -119,7 +119,7 @@
    "duel_start": "2026-12-09",
    "last_review": null,
    "next_review": "2027-03-10",
-   "days_to_review": 91,
+   "days_to_review": 90,
    "duel": {
     "days": 0,
     "closed": 0,
