@@ -1,45 +1,68 @@
 {
- "generated_utc": "2026-12-10T18:09:47+00:00",
+ "generated_utc": "2026-12-11T19:32:45+00:00",
  "fictitious": true,
  "strategy": "vol_target(base=btc_filter(n=50), target=0.3)",
  "start": "2026-12-09",
  "capital": 100.0,
  "currency": "USDT",
- "started": false,
+ "started": true,
  "signal": {
-  "date": "2026-12-09",
+  "date": "2026-12-10",
   "target_weights_pct": {},
   "invested_pct": 0.0,
   "btc": {
-   "close": 50433.05,
-   "sma": 67187.72,
+   "close": 46920.25,
+   "sma": 66444.26,
    "n": 50,
    "above": false
   },
   "text": "Le BTC est en dessous de sa moyenne des 50 derniers jours : le bot reste en cash, à l'abri.",
   "vol_target_pct": 30.0,
   "vol30_pct": {
-   "BTC/USDT": 82.4,
-   "ETH/USDT": 77.5,
-   "SOL/USDT": 88.7
+   "BTC/USDT": 84.8,
+   "ETH/USDT": 77.6,
+   "SOL/USDT": 90.7
   }
  },
  "health": {
   "last_candles": {
-   "BTC/USDT": "2026-12-09",
-   "ETH/USDT": "2026-12-09",
-   "SOL/USDT": "2026-12-09"
+   "BTC/USDT": "2026-12-10",
+   "ETH/USDT": "2026-12-10",
+   "SOL/USDT": "2026-12-10"
   },
   "warnings": [],
   "journal": {
    "ok": true,
-   "days": 0,
+   "days": 2,
    "detail": "chaîne d'empreintes intacte"
   },
   "published_by": "copybot paper export"
  },
- "summary": null,
- "curve": [],
+ "summary": {
+  "days": 2,
+  "first": "2026-12-09",
+  "last": "2026-12-10",
+  "value": 100.0,
+  "return_pct": 0.0,
+  "max_drawdown_pct": 0.0,
+  "basket_value": 99.08,
+  "basket_return_pct": -0.92,
+  "basket_max_drawdown_pct": 6.0,
+  "orders": 0,
+  "fees": 0.0
+ },
+ "curve": [
+  {
+   "date": "2026-12-09",
+   "value": 100.0,
+   "basket": 105.4
+  },
+  {
+   "date": "2026-12-10",
+   "value": 100.0,
+   "basket": 99.08
+  }
+ ],
  "positions": [],
  "cash": 100.0,
  "orders": [],
@@ -48,14 +71,30 @@
   "note": "ESSAI NON VALIDÉ : meilleur essai du protocole v5, rejeté au Sharpe dégonflé.",
   "start": "2026-12-09",
   "capital": 100.0,
-  "started": false,
+  "started": true,
   "last_bar": {
-   "BTC/USDT": "2026-12-10T17:00+00:00",
-   "ETH/USDT": "2026-12-10T17:00+00:00",
-   "SOL/USDT": "2026-12-10T17:00+00:00"
+   "BTC/USDT": "2026-12-11T18:00+00:00",
+   "ETH/USDT": "2026-12-11T18:00+00:00",
+   "SOL/USDT": "2026-12-11T18:00+00:00"
   },
-  "summary": null,
-  "curve": [],
+  "summary": {
+   "days": 2,
+   "value": 100.0,
+   "return_pct": -0.0,
+   "max_drawdown_pct": 0.0,
+   "orders": 0,
+   "fees": 0.0
+  },
+  "curve": [
+   {
+    "date": "2026-12-09",
+    "value": 100.0
+   },
+   {
+    "date": "2026-12-10",
+    "value": 100.0
+   }
+  ],
   "positions": [],
   "cash": 100.0,
   "orders": []
@@ -86,7 +125,22 @@
    "entries": [],
    "cycles": [],
    "incidents": [],
-   "weeks": []
+   "weeks": [
+    {
+     "week": "2026-12-07",
+     "days": 2,
+     "start": 100.0,
+     "end": 100.0,
+     "return_pct": 0.0,
+     "market_pct": -0.92,
+     "orders": 0,
+     "wins": 0,
+     "losses": 0,
+     "fees": 0.0,
+     "problems": 0,
+     "verdict": "Mieux que le marché cette semaine."
+    }
+   ]
   },
   "challenger": {
    "stats": {
@@ -113,19 +167,72 @@
    "entries": [],
    "cycles": [],
    "incidents": [],
-   "weeks": []
+   "weeks": [
+    {
+     "week": "2026-12-07",
+     "days": 2,
+     "start": 100.0,
+     "end": 100.0,
+     "return_pct": -0.0,
+     "market_pct": -0.77,
+     "orders": 0,
+     "wins": 0,
+     "losses": 0,
+     "fees": 0.0,
+     "problems": 0,
+     "verdict": "Mieux que le marché cette semaine."
+    }
+   ]
   },
   "evolution": {
    "duel_start": "2026-12-09",
    "last_review": null,
    "next_review": "2027-03-10",
-   "days_to_review": 90,
+   "days_to_review": 89,
    "duel": {
-    "days": 0,
+    "days": 2,
     "closed": 0,
-    "status": "en attente",
-    "criteria": [],
-    "elimination": []
+    "status": "trop tôt pour juger (2 / 182 jours, 0 / 30 allers-retours)",
+    "criteria": [
+     {
+      "code": "age",
+      "label": "Au moins 182 jours et 30 allers-retours",
+      "ok": false,
+      "detail": "2 jours, 0 allers-retours terminés"
+     },
+     {
+      "code": "P1",
+      "label": "Finit plus haut que le bot principal",
+      "ok": null,
+      "detail": "challenger -0,0 % contre 0,0 %"
+     },
+     {
+      "code": "P2",
+      "label": "Pire chute pas plus profonde que le principal + 10 points",
+      "ok": null,
+      "detail": "−0,0 % contre −0,0 %"
+     },
+     {
+      "code": "P3",
+      "label": "Bat le marché, ou chute moitié moins forte",
+      "ok": null,
+      "detail": "marché -0,8 % (pire chute −6,0 %)"
+     }
+    ],
+    "elimination": [
+     {
+      "code": "E1",
+      "label": "Chute de 50 % depuis un sommet",
+      "ok": false,
+      "detail": "pire chute −0,0 %"
+     },
+     {
+      "code": "E2",
+      "label": "Après 182 jours : 20 points sous le marché et 10 sous le principal",
+      "ok": null,
+      "detail": "2 jours sur 182"
+     }
+    ]
    },
    "pistes": [],
    "rule": "Le système propose, tu décides : rien n'est changé automatiquement."
