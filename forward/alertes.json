@@ -1,10 +1,16 @@
 {
  "main": {
-  "incidents": []
+  "incidents": [],
+  "peak": 100.0,
+  "announced": 100.0
  },
  "challenger": {
-  "incidents": []
+  "incidents": [],
+  "peak": 100.0,
+  "announced": 100.0
  },
- "duel_status": "en attente",
- "review_sent": []
+ "duel_status": "trop tôt pour juger (2 / 182 jours, 0 / 30 allers-retours)",
+ "review_sent": [],
+ "started": true,
+ "leader": "main"
 }
