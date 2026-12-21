@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-12-20T09:22:32+00:00",
+ "generated_utc": "2026-12-21T10:33:10+00:00",
  "fictitious": true,
  "strategy": "vol_target(base=btc_filter(n=50), target=0.3)",
  "start": "2026-12-09",
@@ -7,46 +7,46 @@
  "currency": "USDT",
  "started": true,
  "signal": {
-  "date": "2026-12-19",
+  "date": "2026-12-20",
   "target_weights_pct": {},
   "invested_pct": 0.0,
   "btc": {
-   "close": 47076.66,
-   "sma": 60294.73,
+   "close": 46442.97,
+   "sma": 59671.95,
    "n": 50,
    "above": false
   },
   "text": "Le BTC est en dessous de sa moyenne des 50 derniers jours : le bot reste en cash, à l'abri.",
   "vol_target_pct": 30.0,
   "vol30_pct": {
-   "BTC/USDT": 84.7,
-   "ETH/USDT": 79.2,
-   "SOL/USDT": 84.0
+   "BTC/USDT": 83.5,
+   "ETH/USDT": 74.7,
+   "SOL/USDT": 81.9
   }
  },
  "health": {
   "last_candles": {
-   "BTC/USDT": "2026-12-19",
-   "ETH/USDT": "2026-12-19",
-   "SOL/USDT": "2026-12-19"
+   "BTC/USDT": "2026-12-20",
+   "ETH/USDT": "2026-12-20",
+   "SOL/USDT": "2026-12-20"
   },
   "warnings": [],
   "journal": {
    "ok": true,
-   "days": 11,
+   "days": 12,
    "detail": "chaîne d'empreintes intacte"
   },
   "published_by": "copybot paper export"
  },
  "summary": {
-  "days": 11,
+  "days": 12,
   "first": "2026-12-09",
-  "last": "2026-12-19",
+  "last": "2026-12-20",
   "value": 100.0,
   "return_pct": 0.0,
   "max_drawdown_pct": 0.0,
-  "basket_value": 103.15,
-  "basket_return_pct": 3.15,
+  "basket_value": 101.73,
+  "basket_return_pct": 1.73,
   "basket_max_drawdown_pct": 11.88,
   "orders": 0,
   "fees": 0.0
@@ -106,6 +106,11 @@
    "date": "2026-12-19",
    "value": 100.0,
    "basket": 103.15
+  },
+  {
+   "date": "2026-12-20",
+   "value": 100.0,
+   "basket": 101.73
   }
  ],
  "positions": [],
@@ -118,12 +123,12 @@
   "capital": 100.0,
   "started": true,
   "last_bar": {
-   "BTC/USDT": "2026-12-20T08:00+00:00",
-   "ETH/USDT": "2026-12-20T08:00+00:00",
-   "SOL/USDT": "2026-12-20T08:00+00:00"
+   "BTC/USDT": "2026-12-21T09:00+00:00",
+   "ETH/USDT": "2026-12-21T09:00+00:00",
+   "SOL/USDT": "2026-12-21T09:00+00:00"
   },
   "summary": {
-   "days": 11,
+   "days": 12,
    "value": 100.0,
    "return_pct": -0.0,
    "max_drawdown_pct": 0.0,
@@ -174,6 +179,10 @@
    {
     "date": "2026-12-19",
     "value": 100.0
+   },
+   {
+    "date": "2026-12-20",
+    "value": 100.0
    }
   ],
   "positions": [],
@@ -209,11 +218,11 @@
    "weeks": [
     {
      "week": "2026-12-14",
-     "days": 6,
+     "days": 7,
      "start": 100.0,
      "end": 100.0,
      "return_pct": 0.0,
-     "market_pct": 3.41,
+     "market_pct": 1.99,
      "orders": 0,
      "wins": 0,
      "losses": 0,
@@ -265,11 +274,11 @@
    "weeks": [
     {
      "week": "2026-12-14",
-     "days": 6,
+     "days": 7,
      "start": 100.0,
      "end": 100.0,
      "return_pct": 0.0,
-     "market_pct": 3.41,
+     "market_pct": 1.99,
      "orders": 0,
      "wins": 0,
      "losses": 0,
@@ -297,17 +306,17 @@
    "duel_start": "2026-12-09",
    "last_review": null,
    "next_review": "2027-03-10",
-   "days_to_review": 80,
+   "days_to_review": 79,
    "duel": {
-    "days": 11,
+    "days": 12,
     "closed": 0,
-    "status": "trop tôt pour juger (11 / 182 jours, 0 / 30 allers-retours)",
+    "status": "trop tôt pour juger (12 / 182 jours, 0 / 30 allers-retours)",
     "criteria": [
      {
       "code": "age",
       "label": "Au moins 182 jours et 30 allers-retours",
       "ok": false,
-      "detail": "11 jours, 0 allers-retours terminés"
+      "detail": "12 jours, 0 allers-retours terminés"
      },
      {
       "code": "P1",
@@ -325,7 +334,7 @@
       "code": "P3",
       "label": "Bat le marché, ou chute moitié moins forte",
       "ok": null,
-      "detail": "marché 3,3 % (pire chute −11,9 %)"
+      "detail": "marché 1,9 % (pire chute −11,9 %)"
      }
     ],
     "elimination": [
@@ -339,7 +348,7 @@
       "code": "E2",
       "label": "Après 182 jours : 20 points sous le marché et 10 sous le principal",
       "ok": null,
-      "detail": "11 jours sur 182"
+      "detail": "12 jours sur 182"
      }
     ]
    },
