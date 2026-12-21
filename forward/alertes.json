@@ -9,8 +9,9 @@
   "peak": 100.0,
   "announced": 100.0
  },
- "duel_status": "trop tôt pour juger (11 / 182 jours, 0 / 30 allers-retours)",
+ "duel_status": "trop tôt pour juger (12 / 182 jours, 0 / 30 allers-retours)",
  "review_sent": [],
  "started": true,
- "leader": "main"
+ "leader": "main",
+ "last_week": "2026-12-14"
 }
