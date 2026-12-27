@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-12-26T09:57:22+00:00",
+ "generated_utc": "2026-12-27T10:16:10+00:00",
  "fictitious": true,
  "strategy": "vol_target(base=btc_filter(n=50), target=0.3)",
  "start": "2026-12-09",
@@ -7,46 +7,46 @@
  "currency": "USDT",
  "started": true,
  "signal": {
-  "date": "2026-12-25",
+  "date": "2026-12-26",
   "target_weights_pct": {},
   "invested_pct": 0.0,
   "btc": {
-   "close": 49907.12,
-   "sma": 56673.01,
+   "close": 49345.75,
+   "sma": 56143.05,
    "n": 50,
    "above": false
   },
   "text": "Le BTC est en dessous de sa moyenne des 50 derniers jours : le bot reste en cash, à l'abri.",
   "vol_target_pct": 30.0,
   "vol30_pct": {
-   "BTC/USDT": 88.4,
+   "BTC/USDT": 88.3,
    "ETH/USDT": 75.8,
-   "SOL/USDT": 83.2
+   "SOL/USDT": 83.3
   }
  },
  "health": {
   "last_candles": {
-   "BTC/USDT": "2026-12-25",
-   "ETH/USDT": "2026-12-25",
-   "SOL/USDT": "2026-12-25"
+   "BTC/USDT": "2026-12-26",
+   "ETH/USDT": "2026-12-26",
+   "SOL/USDT": "2026-12-26"
   },
   "warnings": [],
   "journal": {
    "ok": true,
-   "days": 17,
+   "days": 18,
    "detail": "chaîne d'empreintes intacte"
   },
   "published_by": "copybot paper export"
  },
  "summary": {
-  "days": 17,
+  "days": 18,
   "first": "2026-12-09",
-  "last": "2026-12-25",
+  "last": "2026-12-26",
   "value": 100.0,
   "return_pct": 0.0,
   "max_drawdown_pct": 0.0,
-  "basket_value": 106.32,
-  "basket_return_pct": 6.32,
+  "basket_value": 104.92,
+  "basket_return_pct": 4.92,
   "basket_max_drawdown_pct": 11.88,
   "orders": 0,
   "fees": 0.0
@@ -136,6 +136,11 @@
    "date": "2026-12-25",
    "value": 100.0,
    "basket": 106.32
+  },
+  {
+   "date": "2026-12-26",
+   "value": 100.0,
+   "basket": 104.92
   }
  ],
  "positions": [],
@@ -148,12 +153,12 @@
   "capital": 100.0,
   "started": true,
   "last_bar": {
-   "BTC/USDT": "2026-12-26T08:00+00:00",
-   "ETH/USDT": "2026-12-26T08:00+00:00",
-   "SOL/USDT": "2026-12-26T08:00+00:00"
+   "BTC/USDT": "2026-12-27T09:00+00:00",
+   "ETH/USDT": "2026-12-27T09:00+00:00",
+   "SOL/USDT": "2026-12-27T09:00+00:00"
   },
   "summary": {
-   "days": 17,
+   "days": 18,
    "value": 100.0,
    "return_pct": -0.0,
    "max_drawdown_pct": 0.0,
@@ -228,6 +233,10 @@
    {
     "date": "2026-12-25",
     "value": 100.0
+   },
+   {
+    "date": "2026-12-26",
+    "value": 100.0
    }
   ],
   "positions": [],
@@ -263,11 +272,11 @@
    "weeks": [
     {
      "week": "2026-12-21",
-     "days": 5,
+     "days": 6,
      "start": 100.0,
      "end": 100.0,
      "return_pct": 0.0,
-     "market_pct": 4.52,
+     "market_pct": 3.14,
      "orders": 0,
      "wins": 0,
      "losses": 0,
@@ -333,11 +342,11 @@
    "weeks": [
     {
      "week": "2026-12-21",
-     "days": 5,
+     "days": 6,
      "start": 100.0,
      "end": 100.0,
      "return_pct": 0.0,
-     "market_pct": 4.52,
+     "market_pct": 3.14,
      "orders": 0,
      "wins": 0,
      "losses": 0,
@@ -379,17 +388,17 @@
    "duel_start": "2026-12-09",
    "last_review": null,
    "next_review": "2027-03-10",
-   "days_to_review": 74,
+   "days_to_review": 73,
    "duel": {
-    "days": 17,
+    "days": 18,
     "closed": 0,
-    "status": "trop tôt pour juger (17 / 182 jours, 0 / 30 allers-retours)",
+    "status": "trop tôt pour juger (18 / 182 jours, 0 / 30 allers-retours)",
     "criteria": [
      {
       "code": "age",
       "label": "Au moins 182 jours et 30 allers-retours",
       "ok": false,
-      "detail": "17 jours, 0 allers-retours terminés"
+      "detail": "18 jours, 0 allers-retours terminés"
      },
      {
       "code": "P1",
@@ -407,7 +416,7 @@
       "code": "P3",
       "label": "Bat le marché, ou chute moitié moins forte",
       "ok": null,
-      "detail": "marché 6,5 % (pire chute −11,9 %)"
+      "detail": "marché 5,1 % (pire chute −11,9 %)"
      }
     ],
     "elimination": [
@@ -421,7 +430,7 @@
       "code": "E2",
       "label": "Après 182 jours : 20 points sous le marché et 10 sous le principal",
       "ok": null,
-      "detail": "17 jours sur 182"
+      "detail": "18 jours sur 182"
      }
     ]
    },
