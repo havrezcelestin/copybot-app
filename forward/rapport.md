@@ -4,14 +4,14 @@ Aucun argent réel, aucune plateforme, aucune clé. Le bot rejoue chaque jour la
 
 - Stratégie figée : `vol_target(base=btc_filter(n=50), target=0.3)`
 - Début : 2026-12-09 (UTC), capital fictif : 100 USDT, frais 0.1 %, slippage 5 pb
-- Dernières bougies : BTC/USDT 2026-12-28, ETH/USDT 2026-12-28, SOL/USDT 2026-12-28
+- Dernières bougies : BTC/USDT 2026-12-29, ETH/USDT 2026-12-29, SOL/USDT 2026-12-29
 
-## Après 20 jours (2026-12-09 → 2026-12-28)
+## Après 21 jours (2026-12-09 → 2026-12-29)
 
 | | Valeur | Rendement | Pire chute |
 |---|---|---|---|
 | **Bot (fictif)** | 100.00 | 0.00 % | 0.00 % |
-| Acheter et garder BTC, ETH, SOL | 104.66 | 4.66 % | 11.88 % |
+| Acheter et garder BTC, ETH, SOL | 102.71 | 2.71 % | 11.88 % |
 
 Positions fictives : aucune (tout en cash) ; cash 100.00 USDT ; 0 ordres fictifs ; frais simulés 0.00 USDT.
 
