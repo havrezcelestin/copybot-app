@@ -1,5 +1,5 @@
 {
- "generated_utc": "2027-01-01T11:03:22+00:00",
+ "generated_utc": "2027-01-02T10:22:05+00:00",
  "fictitious": true,
  "strategy": "vol_target(base=btc_filter(n=50), target=0.3)",
  "start": "2026-12-09",
@@ -7,46 +7,46 @@
  "currency": "USDT",
  "started": true,
  "signal": {
-  "date": "2026-12-31",
+  "date": "2027-01-01",
   "target_weights_pct": {},
   "invested_pct": 0.0,
   "btc": {
-   "close": 49382.95,
-   "sma": 53580.36,
+   "close": 47381.01,
+   "sma": 53098.78,
    "n": 50,
    "above": false
   },
   "text": "Le BTC est en dessous de sa moyenne des 50 derniers jours : le bot reste en cash, à l'abri.",
   "vol_target_pct": 30.0,
   "vol30_pct": {
-   "BTC/USDT": 89.7,
-   "ETH/USDT": 77.1,
-   "SOL/USDT": 83.0
+   "BTC/USDT": 90.4,
+   "ETH/USDT": 77.8,
+   "SOL/USDT": 82.8
   }
  },
  "health": {
   "last_candles": {
-   "BTC/USDT": "2026-12-31",
-   "ETH/USDT": "2026-12-31",
-   "SOL/USDT": "2026-12-31"
+   "BTC/USDT": "2027-01-01",
+   "ETH/USDT": "2027-01-01",
+   "SOL/USDT": "2027-01-01"
   },
   "warnings": [],
   "journal": {
    "ok": true,
-   "days": 23,
+   "days": 24,
    "detail": "chaîne d'empreintes intacte"
   },
   "published_by": "copybot paper export"
  },
  "summary": {
-  "days": 23,
+  "days": 24,
   "first": "2026-12-09",
-  "last": "2026-12-31",
+  "last": "2027-01-01",
   "value": 100.0,
   "return_pct": 0.0,
   "max_drawdown_pct": 0.0,
-  "basket_value": 105.32,
-  "basket_return_pct": 5.32,
+  "basket_value": 102.12,
+  "basket_return_pct": 2.12,
   "basket_max_drawdown_pct": 11.88,
   "orders": 0,
   "fees": 0.0
@@ -166,6 +166,11 @@
    "date": "2026-12-31",
    "value": 100.0,
    "basket": 105.32
+  },
+  {
+   "date": "2027-01-01",
+   "value": 100.0,
+   "basket": 102.12
   }
  ],
  "positions": [],
@@ -178,12 +183,12 @@
   "capital": 100.0,
   "started": true,
   "last_bar": {
-   "BTC/USDT": "2027-01-01T10:00+00:00",
-   "ETH/USDT": "2027-01-01T10:00+00:00",
-   "SOL/USDT": "2027-01-01T10:00+00:00"
+   "BTC/USDT": "2027-01-02T09:00+00:00",
+   "ETH/USDT": "2027-01-02T09:00+00:00",
+   "SOL/USDT": "2027-01-02T09:00+00:00"
   },
   "summary": {
-   "days": 23,
+   "days": 24,
    "value": 100.0,
    "return_pct": -0.0,
    "max_drawdown_pct": 0.0,
@@ -282,6 +287,10 @@
    {
     "date": "2026-12-31",
     "value": 100.0
+   },
+   {
+    "date": "2027-01-01",
+    "value": 100.0
    }
   ],
   "positions": [],
@@ -317,17 +326,17 @@
    "weeks": [
     {
      "week": "2026-12-28",
-     "days": 4,
+     "days": 5,
      "start": 100.0,
      "end": 100.0,
      "return_pct": 0.0,
-     "market_pct": 0.54,
+     "market_pct": -2.52,
      "orders": 0,
      "wins": 0,
      "losses": 0,
      "fees": 0.0,
      "problems": 0,
-     "verdict": "Moins bien que le marché cette semaine."
+     "verdict": "Mieux que le marché cette semaine."
     },
     {
      "week": "2026-12-21",
@@ -401,17 +410,17 @@
    "weeks": [
     {
      "week": "2026-12-28",
-     "days": 4,
+     "days": 5,
      "start": 100.0,
      "end": 100.0,
      "return_pct": 0.0,
-     "market_pct": 0.54,
+     "market_pct": -2.53,
      "orders": 0,
      "wins": 0,
      "losses": 0,
      "fees": 0.0,
      "problems": 0,
-     "verdict": "Moins bien que le marché cette semaine."
+     "verdict": "Mieux que le marché cette semaine."
     },
     {
      "week": "2026-12-21",
@@ -461,17 +470,17 @@
    "duel_start": "2026-12-09",
    "last_review": null,
    "next_review": "2027-03-10",
-   "days_to_review": 68,
+   "days_to_review": 67,
    "duel": {
-    "days": 23,
+    "days": 24,
     "closed": 0,
-    "status": "trop tôt pour juger (23 / 182 jours, 0 / 30 allers-retours)",
+    "status": "trop tôt pour juger (24 / 182 jours, 0 / 30 allers-retours)",
     "criteria": [
      {
       "code": "age",
       "label": "Au moins 182 jours et 30 allers-retours",
       "ok": false,
-      "detail": "23 jours, 0 allers-retours terminés"
+      "detail": "24 jours, 0 allers-retours terminés"
      },
      {
       "code": "P1",
@@ -489,7 +498,7 @@
       "code": "P3",
       "label": "Bat le marché, ou chute moitié moins forte",
       "ok": null,
-      "detail": "marché 5,5 % (pire chute −11,9 %)"
+      "detail": "marché 2,3 % (pire chute −11,9 %)"
      }
     ],
     "elimination": [
@@ -503,7 +512,7 @@
       "code": "E2",
       "label": "Après 182 jours : 20 points sous le marché et 10 sous le principal",
       "ok": null,
-      "detail": "23 jours sur 182"
+      "detail": "24 jours sur 182"
      }
     ]
    },
